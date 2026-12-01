@@ -123,9 +123,14 @@ export function AppShell({
     .slice(0, 4);
   const overflow = allItems.filter((item) => !tabs.includes(item));
   const overflowActive = overflow.some((item) => isNavActive(pathname, item.href, homeHref));
-  const tabCount = tabs.length + 1;
-  const activeTab = tabs.findIndex((item) => isNavActive(pathname, item.href, homeHref));
-  const lensIndex = activeTab >= 0 ? activeTab : overflowActive ? tabs.length : -1;
+  // Mobile bar slots: the tabs plus "More". The main action (e.g. Order) sits in the middle.
+  const slots: (AppNavItem | 'more')[] = [...tabs.filter((item) => !item.primary), 'more'];
+  const primaryTab = tabs.find((item) => item.primary);
+  if (primaryTab) slots.splice(Math.floor(slots.length / 2), 0, primaryTab);
+  const tabCount = slots.length;
+  const lensIndex = slots.findIndex((slot) =>
+    slot === 'more' ? overflowActive : !slot.primary && isNavActive(pathname, slot.href, homeHref),
+  );
 
   const doSignOut = () => void signOut(signOutTo);
 
@@ -238,7 +243,7 @@ export function AppShell({
           {children}
         </main>
 
-        {/* Mobile tab bar: a floating liquid-glass pill with a lens that glides to the active tab. */}
+        {/* Mobile tab bar: a floating glass pill. The main action is a raised button in the middle. */}
         <nav
           className="glass glass-rim fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full lg:hidden"
           aria-label={`${roleLabel} navigation`}
@@ -256,54 +261,61 @@ export function AppShell({
                 opacity: lensIndex >= 0 ? 1 : 0,
               }}
             />
-            {tabs.map((item) => {
-              const Icon = item.icon;
-              const active = isNavActive(pathname, item.href, homeHref);
+            {slots.map((slot) => {
+              if (slot === 'more') {
+                return (
+                  <button
+                    key="more"
+                    type="button"
+                    onClick={() => setSheetOpen(true)}
+                    aria-haspopup="dialog"
+                    className={cn(
+                      'relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] transition-transform duration-150 active:scale-90',
+                      overflowActive ? 'font-semibold text-navy' : 'font-medium text-navy/60',
+                    )}
+                  >
+                    <MoreHorizontal className="h-5 w-5" />
+                    More
+                  </button>
+                );
+              }
+              const Icon = slot.icon;
+              const active = isNavActive(pathname, slot.href, homeHref);
+              if (slot.primary) {
+                return (
+                  <Link
+                    key={slot.href}
+                    href={slot.href}
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={slot.label}
+                    className="relative flex items-center justify-center"
+                  >
+                    <span
+                      className={cn(
+                        '-mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-gold shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_24px_-8px_rgb(10_23_48/0.6)] ring-4 transition-transform duration-150 active:scale-90',
+                        active ? 'ring-gold/60' : 'ring-white/80',
+                      )}
+                    >
+                      <Icon className="h-6 w-6" strokeWidth={2.2} />
+                    </span>
+                  </Link>
+                );
+              }
               return (
                 <Link
-                  key={item.href}
-                  href={item.href}
+                  key={slot.href}
+                  href={slot.href}
                   aria-current={active ? 'page' : undefined}
-                  className="relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-transform duration-150 active:scale-90"
+                  className={cn(
+                    'relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] transition-transform duration-150 active:scale-90',
+                    active ? 'font-semibold text-navy' : 'font-medium text-navy/60',
+                  )}
                 >
-                  <span
-                    className={cn(
-                      'flex h-7 items-center justify-center rounded-full transition-colors',
-                      item.primary
-                        ? 'w-11 bg-navy text-gold shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]'
-                        : 'w-7',
-                      !item.primary && (active ? 'text-navy' : 'text-navy/60'),
-                    )}
-                  >
-                    <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.3 : 1.9} />
-                  </span>
-                  <span
-                    className={cn(
-                      'max-w-full truncate px-0.5',
-                      active ? 'font-semibold text-navy' : 'text-navy/70',
-                    )}
-                  >
-                    {item.shortLabel ?? item.label}
-                  </span>
+                  <Icon className="h-5 w-5" strokeWidth={active ? 2.3 : 1.9} />
+                  <span className="max-w-full truncate px-0.5">{slot.shortLabel ?? slot.label}</span>
                 </Link>
               );
             })}
-            <button
-              type="button"
-              onClick={() => setSheetOpen(true)}
-              className="relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-transform duration-150 active:scale-90"
-              aria-haspopup="dialog"
-            >
-              <span
-                className={cn(
-                  'flex h-7 w-7 items-center justify-center',
-                  overflowActive ? 'text-navy' : 'text-navy/60',
-                )}
-              >
-                <MoreHorizontal className="h-[19px] w-[19px]" />
-              </span>
-              <span className={overflowActive ? 'font-semibold text-navy' : 'text-navy/70'}>More</span>
-            </button>
           </div>
         </nav>
       </div>
