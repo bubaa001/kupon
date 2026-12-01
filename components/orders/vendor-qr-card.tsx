@@ -103,7 +103,7 @@ export function VendorQrCard({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className="relative mt-4 flex flex-col items-center sm:ml-auto sm:mt-0 sm:shrink-0">
-        <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+        <div className="keep-light rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
           <QRCodeSVG
             value={data.payload}
             size={compact ? 196 : 224}

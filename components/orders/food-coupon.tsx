@@ -187,7 +187,7 @@ export function FoodCoupon({
         <div className="flex flex-col items-center px-5 pb-2 pt-5">
           {order.status === 'PENDING' ? (
             <>
-              <div className="rounded-2xl border border-navy/10 bg-white p-2">
+              <div className="keep-light rounded-2xl border border-navy/10 bg-white p-2">
                 <QRCodeSVG
                   value={couponQrValue(order.couponCode)}
                   size={compact ? 200 : 232}

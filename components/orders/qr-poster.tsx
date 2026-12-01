@@ -15,7 +15,7 @@ export function QrPoster({ data, size, origin }: { data: VendorQrData; size: Pos
   const a4 = size === 'a4';
   return (
     <article
-      className="poster-sheet relative mx-auto flex flex-col overflow-hidden bg-navy text-white shadow-lift"
+      className="keep-light poster-sheet relative mx-auto flex flex-col overflow-hidden bg-navy text-white shadow-lift"
       style={{
         width: a4 ? '210mm' : '148mm',
         height: a4 ? '297mm' : '210mm',

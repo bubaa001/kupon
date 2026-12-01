@@ -30,7 +30,7 @@ export function QuartettCouponCard({
   return (
     <article
       className={cn(
-        'relative flex h-[304px] w-[214px] flex-col overflow-hidden rounded-[14px] border border-slate-300/80 bg-[#fdfcf8] text-slate-900',
+        'keep-light relative flex h-[304px] w-[214px] flex-col overflow-hidden rounded-[14px] border border-slate-300/80 bg-[#fdfcf8] text-slate-900',
         active
           ? 'shadow-[0_22px_48px_-16px_rgba(15,23,42,0.45)]'
           : 'shadow-[0_10px_24px_-14px_rgba(15,23,42,0.35)]',
