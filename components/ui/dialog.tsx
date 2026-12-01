@@ -35,7 +35,7 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         // Phones: a bottom sheet that scrolls, so the keyboard never hides the actions.
-        'glass-sheet sheet-spring fixed inset-x-0 bottom-0 z-50 grid max-h-[88dvh] w-full gap-4 overflow-y-auto overscroll-contain rounded-t-[28px] border border-b-0 border-white/70 p-5 pt-7 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lift duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+        'glass-sheet sheet-spring fixed inset-x-0 bottom-0 z-50 grid max-h-[88dvh] w-full grid-cols-1 gap-4 overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-[28px] border border-b-0 border-white/70 p-5 pt-7 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lift duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
         // Larger screens: a centred dialog.
         'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[92dvh] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border-b sm:border-navy/10 sm:p-6 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
         className,

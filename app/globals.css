@@ -1088,3 +1088,7 @@ html.dark:has(.app-shell) .stroke-navy\/10 { stroke: rgb(255 255 255 / 0.12); }
   70% { opacity: 1; }
   100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 26px)) rotate(var(--spin)); }
 }
+
+/* Never let a wide child make the whole page scroll sideways on a phone.
+   clip (not hidden) keeps sticky headers working. */
+html, body { overflow-x: clip; }
