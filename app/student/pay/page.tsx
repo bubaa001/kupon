@@ -828,7 +828,7 @@ export default function PayPage() {
                     onClick={() => setCategory(item)}
                     aria-pressed={selected}
                     className={cn(
-                      'min-h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:scale-95',
+                      'min-h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-[background-color,color,border-color,transform] duration-300 [transition-timing-function:cubic-bezier(0.2,0.8,0.2,1)] active:scale-95',
                       selected
                         ? 'border-navy bg-navy text-white'
                         : 'border-navy/15 bg-white text-navy hover:bg-navy-50',
