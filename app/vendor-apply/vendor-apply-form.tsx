@@ -169,7 +169,7 @@ export function VendorApplyForm() {
       {field('nidaNumber', 'Owner NIDA number', '20-digit NIDA number')}
       {field('phone', 'Owner reliable phone number', '+255 712 345 678', 'tel')}
       {field('email', 'Email for Google sign-in after approval', 'you@example.com', 'email')}
-      {field('businessName', 'Cafeteria / vendor name', 'Name of your cafeteria')}
+      {field('businessName', 'Cafeteria name students will see', 'e.g. COICT Main Cafeteria')}
       {field('universityName', 'Institution name', 'University or institution name')}
       {field('institutionPhone', 'Institution reliable phone number', '+255 712 345 678', 'tel')}
       <div className="space-y-1.5">

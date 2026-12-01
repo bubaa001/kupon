@@ -313,15 +313,18 @@ export function AppShell({
                     aria-current={active ? 'page' : undefined}
                     aria-label={slot.label}
                     onClick={() => tapTab(slot.href)}
-                    className="relative flex items-center justify-center"
+                    className="relative flex flex-col items-center justify-end gap-0.5 pb-0.5"
                   >
                     <span
                       className={cn(
-                        '-mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-gold shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_24px_-8px_rgb(10_23_48/0.6)] ring-4 transition-transform duration-150 active:scale-90',
+                        '-mt-8 flex h-14 w-14 items-center justify-center rounded-full bg-navy text-gold shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_10px_24px_-8px_rgb(10_23_48/0.6)] ring-4 transition-transform duration-150 active:scale-90',
                         active ? 'ring-gold/60' : 'ring-white/80',
                       )}
                     >
                       <Icon className="h-6 w-6" strokeWidth={2.2} />
+                    </span>
+                    <span className={cn('text-[10px]', active ? 'font-semibold text-navy' : 'font-medium text-navy/60')}>
+                      {slot.shortLabel ?? slot.label}
                     </span>
                   </Link>
                 );

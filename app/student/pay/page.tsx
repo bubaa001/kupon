@@ -8,6 +8,7 @@ import {
   Loader2,
   MapPin,
   ScanLine,
+  Search,
   Smartphone,
   Store,
   UtensilsCrossed,
@@ -39,7 +40,7 @@ const FoodCoupon = dynamic(
   () => import('@/components/orders/food-coupon').then((mod) => mod.FoodCoupon),
   { ssr: false },
 );
-import { PendingOrderDeck } from '@/components/student/pending-order-deck';
+import { ActiveOrderRow, OrderTracker } from '@/components/student/order-tracker';
 import {
   CafeteriaNoticeAlert,
   cafeteriaNoticeSummary,
@@ -143,6 +144,7 @@ export default function PayPage() {
 
   const [menu, setMenu] = useState<VendorMenuData | null>(null);
   const [category, setCategory] = useState('All');
+  const [query, setQuery] = useState('');
   const [cart, setCart] = useState<Record<string, number>>({});
   const [reviewOpen, setReviewOpen] = useState(false);
   const [note, setNote] = useState('');
@@ -162,6 +164,9 @@ export default function PayPage() {
   const [pendingLoading, setPendingLoading] = useState(true);
   const [pendingError, setPendingError] = useState<string | null>(null);
 
+  // Last seen status per order, so a change (accepted, declined) can buzz once.
+  const knownStatuses = useRef(new Map<string, string>());
+
   const loadBoot = useCallback(async () => {
     setPhase('boot');
     setBootError(null);
@@ -175,6 +180,7 @@ export default function PayPage() {
         ['PENDING', 'AWAITING_ACCEPTANCE', 'AWAITING_PAYMENT'].includes(entry.status),
       );
       const paymentWaiting = data.orders.filter((entry) => entry.status === 'PAYMENT_PENDING');
+      for (const entry of data.orders) knownStatuses.current.set(entry.id, entry.status);
       setPendingOrders(pending);
       setPendingPaymentOrders(paymentWaiting);
       setPendingError(null);
@@ -212,6 +218,23 @@ export default function PayPage() {
     if (!silent) setPendingLoading(true);
     try {
       const data = await apiFetch<StudentOrdersData>('/api/student/orders?status=ALL');
+      for (const entry of data.orders) {
+        const before = knownStatuses.current.get(entry.id);
+        if (before && before !== entry.status) {
+          const dish = entry.items[0]?.name ?? 'Your order';
+          if (entry.status === 'AWAITING_PAYMENT') {
+            vibrate([30, 40, 60]);
+            toast.success(`${dish} was accepted`, { description: 'Pay now to get your coupon.' });
+          } else if (entry.status === 'CANCELLED') {
+            vibrate([30, 40, 30]);
+            toast.warning(`${dish} could not be served`, { description: 'No payment was taken.' });
+          } else if (entry.status === 'VERIFIED') {
+            vibrate([40, 40, 90]);
+            toast.success('Coupon verified. Collect your meal.');
+          }
+        }
+        knownStatuses.current.set(entry.id, entry.status);
+      }
       setPendingOrders(
         data.orders.filter((entry) =>
           ['PENDING', 'AWAITING_ACCEPTANCE', 'AWAITING_PAYMENT'].includes(entry.status),
@@ -262,6 +285,8 @@ export default function PayPage() {
         setCart({});
         setUseCredit(false);
         setCategory('All');
+    setQuery('');
+        setQuery('');
         setNote('');
         setFormError(null);
         setReviewOpen(false);
@@ -331,9 +356,13 @@ export default function PayPage() {
 
   const visibleItems = useMemo(() => {
     if (!menu) return [];
-    if (category === 'All') return menu.items;
-    return menu.items.filter((item) => item.category === category);
-  }, [menu, category]);
+    const needle = query.trim().toLowerCase();
+    return menu.items.filter(
+      (item) =>
+        (category === 'All' || item.category === category) &&
+        (!needle || item.name.toLowerCase().includes(needle)),
+    );
+  }, [menu, category, query]);
 
   const cartEntries = useMemo(() => {
     if (!menu) return [] as { item: MenuItem; quantity: number }[];
@@ -563,6 +592,28 @@ export default function PayPage() {
             Order food
           </h1>
 
+          {/* 0. Orders already on the way: the most important thing on screen. */}
+          {pendingOrders.length > 0 ? (
+            <section aria-labelledby="active-orders" className="space-y-2">
+              <h2 id="active-orders" className="eyebrow">
+                Your orders
+              </h2>
+              <div className="stagger-in space-y-2">
+                {pendingOrders.map((entry) => (
+                  <ActiveOrderRow key={entry.id} order={entry} onOpen={openCoupon} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+          {pendingError ? (
+            <Alert variant="danger" title="Your orders did not load">
+              {pendingError}{' '}
+              <button type="button" className="font-semibold underline" onClick={() => void refreshPending()}>
+                Try again
+              </button>
+            </Alert>
+          ) : null}
+
           {/* 1. Scan: the fastest way in. */}
           <section
             aria-label="Scan cafeteria QR"
@@ -643,8 +694,11 @@ export default function PayPage() {
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-600">
                     <Store className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-navy">
-                    {vendor.name}
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-navy">{vendor.name}</span>
+                    <span className="block truncate text-xs text-ink-muted">
+                      {vendor.description || 'Campus cafeteria'}
+                    </span>
                   </span>
                   {scanningBusy && busyCode === vendor.code ? (
                     <Loader2 className="h-4 w-4 animate-spin text-primary-600" aria-hidden />
@@ -655,17 +709,6 @@ export default function PayPage() {
               ))}
             </div>
           </section>
-
-          {/* 3. Orders already on the way. */}
-          {pendingOrders.length > 0 || pendingError ? (
-            <PendingOrderDeck
-              orders={pendingOrders}
-              loading={pendingLoading}
-              error={pendingError}
-              onRetry={() => void refreshPending()}
-              onOpen={openCoupon}
-            />
-          ) : null}
 
           {pendingPaymentOrders.map((pendingPayment) => {
             const seconds = testPaymentSecondsRemaining(pendingPayment.createdAt, clockNow);
@@ -742,6 +785,20 @@ export default function PayPage() {
             </div>
           </section>
 
+          {menu.items.length > 6 ? (
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden />
+              <Input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search dishes"
+                aria-label="Search dishes"
+                className="h-11 rounded-full pl-10"
+              />
+            </div>
+          ) : null}
+
           {categories.length > 1 ? (
             <div
               className="hide-scrollbar sticky top-14 z-10 -mx-4 flex gap-2 overflow-x-auto bg-canvas px-4 py-2 lg:top-16"
@@ -785,6 +842,11 @@ export default function PayPage() {
           ) : (
             <>
               <h2 className="sr-only">{category === 'All' ? 'All dishes' : category}</h2>
+              {visibleItems.length === 0 ? (
+                <p className="py-8 text-center text-sm text-ink-muted">
+                  No dishes match &ldquo;{query.trim()}&rdquo;.
+                </p>
+              ) : null}
               <div key={category} className="stagger-in grid grid-cols-2 gap-3 pb-28 sm:grid-cols-3 lg:grid-cols-4 lg:pb-0">
                 {visibleItems.map((item, index) => (
                   <FoodProductCard
@@ -920,38 +982,9 @@ export default function PayPage() {
       ) : null}
 
       {phase === 'coupon' && order ? (
-        <>
-          <PageHeader
-            eyebrow={order.paymentTest ? 'TEST COUPON • Order' : 'Coupon • Order'}
-            title={
-              order.status === 'AWAITING_ACCEPTANCE'
-                ? 'Waiting for cafeteria approval'
-                : order.status === 'AWAITING_PAYMENT'
-                  ? 'Approved — pay for your meal'
-                  : order.cafeteriaNotice
-                    ? cafeteriaNoticeTitle(order.cafeteriaNotice)
-                    : order.status === 'CANCELLED'
-                      ? 'Order declined'
-                      : 'Your coupon'
-            }
-            description={
-              order.status === 'AWAITING_ACCEPTANCE'
-                ? 'No payment has been taken. The cafeteria is checking availability; you will pay only after approval.'
-                : order.status === 'AWAITING_PAYMENT'
-                  ? 'The cafeteria approved your order. Complete payment now; your coupon will appear after confirmation.'
-                  : order.cafeteriaNotice
-                    ? cafeteriaNoticeSummary(order.cafeteriaNotice)
-                    : order.status === 'CANCELLED'
-                      ? 'The cafeteria could not fulfill this request, so it was declined before payment.'
-                      : 'Show this coupon to cafeteria staff. Its status updates when they verify it.'
-            }
-          />
+        <div key="coupon" className="page-enter space-y-4">
+          <OrderTracker order={order} />
           {order.cafeteriaNotice ? <CafeteriaNoticeAlert notice={order.cafeteriaNotice} /> : null}
-          {order.status === 'AWAITING_ACCEPTANCE' ? (
-            <Alert variant="warning">
-              Your order is unpaid while it waits for approval. You can keep browsing, and the request will update here.
-            </Alert>
-          ) : null}
           {order.status === 'AWAITING_PAYMENT' ? (
             <Card className="space-y-4 p-5">
               <div>
@@ -974,9 +1007,6 @@ export default function PayPage() {
                   </span>
                 </span>
               </label>
-              <Alert variant="warning">
-                Kupon&apos;s current internal gateway is a test simulation; it does not send a mobile-money request or collect real money.
-              </Alert>
               <Button
                 type="button"
                 className="w-full"
@@ -985,14 +1015,17 @@ export default function PayPage() {
                 onClick={() => void payApprovedOrder(order)}
               >
                 <Smartphone aria-hidden />
-                Pay and get coupon
+                Pay {formatTZS(order.total)} and get coupon
               </Button>
+              <p className="text-center text-[11px] text-ink-muted">
+                Pilot: payments are simulated. No money leaves your phone.
+              </p>
             </Card>
           ) : (order.status === 'PENDING' || order.status === 'VERIFIED') && order.couponCode ? (
             <FoodCoupon order={order} onNewOrder={resetToScan} />
           ) : order.status === 'PENDING' ? null : order.status === 'VERIFIED' ? (
             <FoodCoupon order={order} onNewOrder={resetToScan} />
-          ) : (
+          ) : order.status === 'AWAITING_ACCEPTANCE' ? null : (
             <Card className="p-5 text-sm text-slate-600">
               No payment was taken for this order.
             </Card>
@@ -1003,43 +1036,10 @@ export default function PayPage() {
             </Button>
             <Button onClick={resetToScan}>
               <ScanLine aria-hidden />
-              Scan another vendor
+              Order something else
             </Button>
           </div>
-          <p className="flex items-center justify-center gap-2 pb-2 text-center text-[11px] text-slate-400">
-            {order.status === 'PENDING' && !order.couponCode ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                Coupon on hold while the case is reviewed…
-              </>
-            ) : order.status === 'PENDING' ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                Waiting for the cafeteria to verify it…
-              </>
-            ) : order.status === 'VERIFIED' ? (
-              <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden />
-                Coupon used. Collect your meal.
-              </>
-            ) : order.status === 'AWAITING_ACCEPTANCE' ? (
-              <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                Waiting for the cafeteria to accept your order…
-              </>
-            ) : order.status === 'AWAITING_PAYMENT' ? (
-              <>
-                <Smartphone className="h-3.5 w-3.5 text-primary-600" aria-hidden />
-                Accepted. Pay to get your coupon.
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-slate-400" aria-hidden />
-                This order was cancelled.
-              </>
-            )}
-          </p>
-        </>
+        </div>
       ) : null}
 
       <Dialog

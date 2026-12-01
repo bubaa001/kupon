@@ -9,7 +9,6 @@ import {
   Phone,
   QrCode,
   ShieldCheck,
-  Store,
   UserRound,
   Wallet,
 } from 'lucide-react';
@@ -23,6 +22,7 @@ import { SignOutButton } from '@/components/auth/sign-out-button';
 import { formatTZS } from '@/lib/utils';
 import { formatPayoutAccount } from '@/lib/payouts/payout-account';
 import { PayoutAccountForm } from '../_components/payout-account-form';
+import { CafeteriaProfileForm } from '../_components/cafeteria-profile-form';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Account & settings' };
@@ -34,7 +34,7 @@ export default async function VendorProfilePage() {
 
   const record = await prisma.vendor.findUnique({
     where: { id: vendor.id },
-    select: { description: true, settlementAccount: true },
+    select: { name: true, description: true, settlementAccount: true },
   });
 
   return (
@@ -60,15 +60,11 @@ export default async function VendorProfilePage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                <Store className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-slate-900">{vendor.name}</p>
-                <p className="font-mono text-[11px] text-slate-500">{vendor.code}</p>
-              </div>
-            </div>
+            <CafeteriaProfileForm
+              initialName={record?.name ?? vendor.name}
+              initialDescription={record?.description ?? 'Campus cafeteria'}
+            />
+            <p className="font-mono text-[11px] text-slate-500">Code {vendor.code}</p>
             <div className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
@@ -89,9 +85,6 @@ export default async function VendorProfilePage() {
                 </p>
               </div>
             </div>
-            {record?.description ? (
-              <p className="text-sm leading-relaxed text-slate-500">{record.description}</p>
-            ) : null}
           </CardContent>
         </Card>
 

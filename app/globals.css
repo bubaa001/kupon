@@ -1046,3 +1046,9 @@ html.dark:has(.app-shell) [class*="bg-slate-100/"]:not(.keep-light, .keep-light 
 html.dark:has(.app-shell) [class*="bg-navy-50/"]:not(.keep-light, .keep-light *) { background-color: #16223a; }
 html.dark:has(.app-shell) [class*="border-slate-200/"]:not(.keep-light, .keep-light *),
 html.dark:has(.app-shell) [class*="border-navy/"]:not(.keep-light, .keep-light *) { border-color: rgb(255 255 255 / 0.09); }
+
+/* Order tracker in dark mode: track lines and dot cut-outs. */
+html.dark:has(.app-shell) .bg-navy\/10:not(.keep-light, .keep-light *) { background-color: rgb(255 255 255 / 0.1); }
+html.dark:has(.app-shell) .bg-navy\/15:not(.keep-light, .keep-light *) { background-color: rgb(255 255 255 / 0.16); }
+html.dark:has(.app-shell) .ring-white:not(.keep-light, .keep-light *) { --tw-ring-color: #0f192d; }
+html.dark:has(.app-shell) .bg-white.border-current:not(.keep-light, .keep-light *) { background-color: #0f192d; }

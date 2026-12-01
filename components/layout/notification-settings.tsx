@@ -103,7 +103,10 @@ export function NotificationSettings() {
             <b>Add to Home Screen</b>, open Kupon from your home screen, and turn alerts on here.
           </p>
         ) : (
-          <p className="text-xs text-ink-muted">This browser cannot receive alerts. Try Chrome.</p>
+          <p className="text-xs text-ink-muted">
+            This browser can&apos;t buzz you. Open Kupon in <b>Chrome</b> to get an alert when your
+            order is accepted. Open orders still update by themselves here.
+          </p>
         )}
       </div>
     </div>

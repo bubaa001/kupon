@@ -17,7 +17,7 @@ const en = {
   'nav.history': 'Order history',
   'nav.historyShort': 'History',
   'nav.credit': 'Credit & help',
-  'nav.creditShort': 'Credit',
+  'nav.creditShort': 'Help',
   'nav.profile': 'Profile',
   'role.student': 'Student',
   'role.guest': 'Campus guest',

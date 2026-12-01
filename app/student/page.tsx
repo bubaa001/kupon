@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   CalendarDays,
   ChefHat,
@@ -15,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton, TransactionSkeleton } from '@/components/ui/skeleton';
-import { PendingOrderCard } from '@/components/student/pending-order-card';
+import { ActiveOrderRow } from '@/components/student/order-tracker';
 import { ApiClientError, apiFetch } from '@/lib/client-api';
 import { useAutoRefresh } from '@/lib/use-auto-refresh';
 import { cn, formatTZS } from '@/lib/utils';
@@ -117,12 +118,42 @@ function HomeSkeleton() {
   );
 }
 
+const HOW_IT_WORKS = [
+  { title: 'Pick your meal', body: 'Scan the QR on the counter, or tap a cafeteria, and choose dishes.' },
+  { title: 'The cafeteria accepts', body: "They confirm it's available. You don't pay until they do." },
+  { title: 'Pay on your phone', body: 'Your coupon appears as soon as the payment is confirmed.' },
+  { title: 'Show your code', body: 'Show the coupon at the counter and collect your food.' },
+];
+
+/** First-day guide: the same four steps the order tracker uses. */
+function HowItWorks() {
+  return (
+    <Card className="animate-fade-up p-5 [animation-delay:60ms] motion-reduce:animate-none">
+      <h2 className="text-base font-semibold text-navy">How Kupon works</h2>
+      <ol className="mt-4 space-y-4">
+        {HOW_IT_WORKS.map((step, index) => (
+          <li key={step.title} className="flex gap-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-semibold text-gold">
+              {index + 1}
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-navy">{step.title}</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-ink-muted">{step.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </Card>
+  );
+}
+
 export default function StudentHomePage() {
   const [data, setData] = useState<StudentDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
   const { t } = useT();
+  const router = useRouter();
 
   const load = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -159,6 +190,11 @@ export default function StudentHomePage() {
   }
 
   const firstName = data.student.name.trim().split(/\s+/)[0] || 'there';
+  // Nothing ordered yet: show how it works instead of a dashboard full of zeros.
+  const isNewStudent =
+    data.recentTransactions.length === 0 &&
+    data.pendingOrders.length === 0 &&
+    data.stats.couponsUsed === 0;
 
   const stats = [
     {
@@ -187,32 +223,27 @@ export default function StudentHomePage() {
     <div className="space-y-5">
       <Greeting name={firstName} />
 
+      {data.pendingOrders.length > 0 ? (
+        <section aria-labelledby="home-orders" className="space-y-2">
+          <h2 id="home-orders" className="eyebrow">
+            Your orders
+          </h2>
+          <div className="stagger-in space-y-2">
+            {data.pendingOrders.map((entry) => (
+              <ActiveOrderRow key={entry.id} order={entry} onOpen={() => router.push('/student/pay')} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <HomeHero />
 
       <PushPrompt />
 
-      {data.pendingOrders.length > 0 ? (
-        <div className="space-y-2 animate-fade-up">
-          <div className="flex items-center justify-between gap-2">
-            <p className="eyebrow">{t('home.latestCoupon')}</p>
-            <Link
-              href="/student/pay"
-              className="inline-flex min-h-[32px] items-center gap-1 text-xs font-semibold text-primary-700 hover:text-primary-800"
-            >
-              {t('home.allCoupons')}
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
-          </div>
-          <PendingOrderCard order={data.pendingOrders[0]} openHref="/student/pay" />
-          {data.pendingOrders.length > 1 ? (
-            <p className="text-xs text-ink-muted">
-              {data.pendingOrders.length - 1} more coupon
-              {data.pendingOrders.length > 2 ? 's' : ''} waiting for the cafeteria.
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
+      {isNewStudent ? (
+        <HowItWorks />
+      ) : (
+        <>
       <Card className="animate-fade-up p-4 [animation-delay:60ms] motion-reduce:animate-none sm:p-5">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
           {stats.map((item, index) => {
@@ -270,6 +301,8 @@ export default function StudentHomePage() {
           )}
         </div>
       </Card>
+        </>
+      )}
       <OrderSheet orderId={openOrderId} onClose={() => setOpenOrderId(null)} />
     </div>
   );
