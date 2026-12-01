@@ -804,7 +804,7 @@ export default function PayPage() {
           ) : (
             <>
               <h2 className="sr-only">{category === 'All' ? 'All dishes' : category}</h2>
-              <div className="grid grid-cols-2 gap-3 pb-28 sm:grid-cols-3 lg:grid-cols-4 lg:pb-0">
+              <div className="stagger-in grid grid-cols-2 gap-3 pb-28 sm:grid-cols-3 lg:grid-cols-4 lg:pb-0">
                 {visibleItems.map((item, index) => (
                   <FoodProductCard
                     key={item.id}

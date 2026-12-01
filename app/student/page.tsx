@@ -10,7 +10,6 @@ import {
   ScanLine,
   UtensilsCrossed,
 } from 'lucide-react';
-import { PageHeader } from '@/components/ui/page-header';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/section-heading';
@@ -39,40 +38,75 @@ function greetingKey() {
   return 'home.greetEvening' as const;
 }
 
-function HomeSkeleton() {
+/** Same on the loading view and the loaded page, so it never swaps text. */
+function HomeHero() {
+  const { t } = useT();
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Your meals"
-        title="Ready to order?"
-        description="Pick a meal, pay at checkout and collect it with your coupon."
+    <section
+      className="relative isolate overflow-hidden rounded-2xl bg-navy p-5 text-white sm:p-7"
+      aria-label="Start a meal order"
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent"
       />
-      <section className="relative overflow-hidden rounded-2xl bg-navy p-6 text-white sm:p-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
-          Order · Pay · Collect
-        </p>
-        <h2 className="mt-3 max-w-lg text-2xl font-medium tracking-[-0.045em] sm:text-3xl">
-          Today&rsquo;s meal, without the queue.
-        </h2>
-        <p className="mt-2 max-w-lg text-sm leading-6 text-navy-300">
-          Scan the cafeteria QR to see the menu and order.
-        </p>
-        <Button asChild variant="gold" size="lg" className="mt-6 rounded-full px-6">
+      <p className="text-2xl font-medium leading-tight tracking-[-0.045em] sm:text-3xl">
+        {t('home.heroTitle')}
+      </p>
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+        <Button
+          asChild
+          variant="gold"
+          size="lg"
+          className="w-full rounded-full px-5 text-sm sm:w-auto sm:text-base"
+        >
           <Link href="/student/pay">
             <ScanLine aria-hidden />
-            Start an order
+            {t('home.scan')}
+            <ChevronRight className="h-4 w-4" aria-hidden />
           </Link>
         </Button>
-      </section>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[0, 1, 2, 3].map((index) => (
-          <Card key={index} className="space-y-3 p-4">
-            <Skeleton className="h-3 w-20" />
-            <Skeleton className="h-6 w-24" />
-            <Skeleton className="h-3 w-16" />
-          </Card>
-        ))}
       </div>
+    </section>
+  );
+}
+
+/** "Good morning, Anna". While loading, a soft bar stands in for the name only. */
+function Greeting({ name, loading = false }: { name?: string; loading?: boolean }) {
+  const { t } = useT();
+  return (
+    <h1 className="flex flex-wrap items-center gap-x-2 text-[1.65rem] font-medium leading-tight tracking-[-0.045em] text-navy sm:text-[2rem]">
+      <span>
+        {t(greetingKey())}
+        {loading || name ? ',' : ''}
+      </span>
+      {loading ? (
+        <span aria-hidden className="skeleton-shimmer inline-block h-7 w-28 rounded-lg" />
+      ) : name ? (
+        <span className="animate-fade-up">{name}</span>
+      ) : null}
+    </h1>
+  );
+}
+
+function HomeSkeleton() {
+  return (
+    <div className="space-y-5" aria-busy="true">
+      <Greeting loading />
+      <HomeHero />
+      <Card className="p-4 sm:p-5">
+        <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((index) => (
+            <div key={index} className="flex items-start gap-2.5">
+              <Skeleton className="h-8 w-8 rounded-lg" />
+              <div className="space-y-1.5">
+                <Skeleton className="h-2.5 w-16" />
+                <Skeleton className="h-5 w-20" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
       <Card className="p-5">
         <Skeleton className="h-4 w-40" />
         <div className="mt-4">
@@ -114,11 +148,8 @@ export default function StudentHomePage() {
   if (!data) {
     return (
       <div className="space-y-5">
-        <PageHeader
-          eyebrow="Your meals"
-          title="Ready to order?"
-          description="Scan the cafeteria QR, pick a meal and pay at checkout."
-        />
+        <Greeting />
+        <HomeHero />
         <ErrorState
           message={error ?? 'We could not load your details.'}
           onRetry={() => void load()}
@@ -154,35 +185,9 @@ export default function StudentHomePage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title={`${t(greetingKey())}, ${firstName}`} />
+      <Greeting name={firstName} />
 
-      <section
-        className="relative isolate overflow-hidden rounded-2xl bg-navy p-5 text-white sm:p-7"
-        aria-label="Start a meal order"
-      >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent"
-        />
-        <p className="text-2xl font-medium leading-tight tracking-[-0.045em] sm:text-3xl">
-          {t('home.heroTitle')}
-        </p>
-
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <Button
-            asChild
-            variant="gold"
-            size="lg"
-            className="w-full rounded-full px-5 text-sm sm:w-auto sm:text-base"
-          >
-            <Link href="/student/pay">
-              <ScanLine aria-hidden />
-              {t('home.scan')}
-              <ChevronRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </Button>
-        </div>
-      </section>
+      <HomeHero />
 
       <PushPrompt />
 
@@ -208,7 +213,7 @@ export default function StudentHomePage() {
         </div>
       ) : null}
 
-      <Card className="p-4 sm:p-5">
+      <Card className="animate-fade-up p-4 [animation-delay:60ms] motion-reduce:animate-none sm:p-5">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
           {stats.map((item, index) => {
             const Icon = item.icon;
@@ -237,7 +242,7 @@ export default function StudentHomePage() {
         </dl>
       </Card>
 
-      <Card className="p-5">
+      <Card className="animate-fade-up p-5 [animation-delay:120ms] motion-reduce:animate-none">
         <SectionHeading
           title={t('home.recent')}
           actionLabel={t('home.allHistory')}
