@@ -558,166 +558,147 @@ export default function PayPage() {
   return (
     <div className="space-y-5">
       {phase === 'scan' ? (
-        <>
-          <PageHeader
-            eyebrow="Meals on campus"
-            title="Find your lunch"
-            description="Scan a cafeteria QR, request your meal, then pay after the cafeteria confirms it is available."
-            actions={
-              <Button asChild variant="outline" size="sm">
-                <Link href="/student/history">History</Link>
-              </Button>
-            }
-          />
+        <div key="scan" className="page-enter space-y-5">
+          <h1 className="text-[1.65rem] font-medium leading-tight tracking-[-0.045em] text-navy sm:text-[2rem]">
+            Order food
+          </h1>
 
-          <Alert variant="warning">
-            Request your food first. The cafeteria confirms availability before checkout. The current Kupon gateway is test-only and does not collect real money.
-          </Alert>
+          {/* 1. Scan: the fastest way in. */}
+          <section
+            aria-label="Scan cafeteria QR"
+            className="relative isolate overflow-hidden rounded-2xl bg-navy p-4 text-white sm:p-5"
+          >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent"
+            />
+            {scanningBusy ? (
+              <div className="flex animate-scale-in flex-col items-center justify-center py-10 text-center">
+                <Loader2 className="h-7 w-7 animate-spin text-gold" aria-hidden />
+                <p className="mt-3 text-sm font-semibold">Opening the menu…</p>
+              </div>
+            ) : scanActive ? (
+              <div className="animate-scale-in space-y-3">
+                <QrScanner onResult={handleQrResult} active />
+                <Button
+                  variant="outline"
+                  className="w-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white"
+                  onClick={() => setScanActive(false)}
+                >
+                  Stop camera
+                </Button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setScanActive(true);
+                  setScanError(null);
+                }}
+                className="group flex w-full items-center gap-4 rounded-xl text-left"
+              >
+                <span className="flex h-14 w-14 shrink-0 animate-soft-float items-center justify-center rounded-2xl bg-gold text-navy shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] transition-transform duration-200 group-active:scale-90">
+                  <ScanLine className="h-7 w-7" aria-hidden />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-lg font-medium tracking-[-0.03em]">Scan counter QR</span>
+                  <span className="block text-xs text-navy-300">Opens the camera</span>
+                </span>
+                <ChevronRight
+                  className="h-5 w-5 text-gold transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden
+                />
+              </button>
+            )}
+          </section>
+
+          {scanError ? (
+            <Alert variant="danger" title="Scan did not work" className="animate-fade-up">
+              {scanError}
+            </Alert>
+          ) : null}
+
+          {/* 2. Or tap a cafeteria on campus. */}
+          <section aria-labelledby="campus-cafeterias" className="space-y-2">
+            <h2 id="campus-cafeterias" className="eyebrow">
+              Cafeterias at {student?.university.code ?? 'your campus'}
+            </h2>
+            {vendorLoadError ? (
+              <p className="text-xs text-ink-muted" role="status">
+                Could not load the list. Scan the QR or enter the code.
+              </p>
+            ) : null}
+            {!vendorLoadError && campusVendors.length === 0 ? (
+              <p className="text-xs text-ink-muted">None open right now. Scan the QR or enter the code.</p>
+            ) : null}
+            <div className="stagger-in space-y-2">
+              {demoVendors.map((vendor) => (
+                <button
+                  key={vendor.code}
+                  type="button"
+                  onClick={() => void scanVendor({ code: vendor.code })}
+                  disabled={scanningBusy}
+                  className="press flex min-h-14 w-full items-center gap-3 rounded-2xl border border-navy/[0.08] bg-white px-3.5 py-3 text-left shadow-card transition-colors hover:border-navy/20 disabled:opacity-60"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-50 text-gold-600">
+                    <Store className="h-5 w-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-navy">
+                    {vendor.name}
+                  </span>
+                  {scanningBusy && busyCode === vendor.code ? (
+                    <Loader2 className="h-4 w-4 animate-spin text-primary-600" aria-hidden />
+                  ) : (
+                    <ChevronRight className="h-4 w-4 shrink-0 text-navy/30" aria-hidden />
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* 3. Orders already on the way. */}
+          {pendingOrders.length > 0 || pendingError ? (
+            <PendingOrderDeck
+              orders={pendingOrders}
+              loading={pendingLoading}
+              error={pendingError}
+              onRetry={() => void refreshPending()}
+              onOpen={openCoupon}
+            />
+          ) : null}
 
           {pendingPaymentOrders.map((pendingPayment) => {
             const seconds = testPaymentSecondsRemaining(pendingPayment.createdAt, clockNow);
             return (
-              <Alert key={pendingPayment.id} variant="warning" title="Test gateway processing">
-                {pendingPayment.vendor.name} · {formatTZS(pendingPayment.total)}. Test payment
-                expires after one minute ({seconds > 0 ? `${seconds}s remaining` : 'expiring'}).
-                You can place another order now.
+              <Alert key={pendingPayment.id} variant="warning" title="Payment processing">
+                {pendingPayment.vendor.name} · {formatTZS(pendingPayment.total)} ·{' '}
+                {seconds > 0 ? `${seconds}s left` : 'expiring'}
               </Alert>
             );
           })}
 
           {bootError ? <ErrorState message={bootError} onRetry={() => void loadBoot()} /> : null}
 
-          <PendingOrderDeck
-            orders={pendingOrders}
-            loading={pendingLoading}
-            error={pendingError}
-            onRetry={() => void refreshPending()}
-            onOpen={openCoupon}
-          />
-
-          <Card className="p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-slate-900">Scan cafeteria QR</p>
-              <Badge variant="neutral" dot>
-                Counter QR
-              </Badge>
-            </div>
-
-            <div className="mt-3">
-              {scanningBusy ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-14 text-center">
-                  <Loader2 className="h-7 w-7 animate-spin text-primary-600" aria-hidden />
-                  <p className="mt-3 text-sm font-semibold text-slate-800">Loading the menu…</p>
-                  <p className="mt-1 max-w-[16rem] text-[11px] leading-relaxed text-slate-500">
-                    Checking the cafeteria and fetching what is available.
-                  </p>
-                </div>
-              ) : scanActive ? (
-                <div className="space-y-3">
-                  <QrScanner onResult={handleQrResult} active />
-                  <Button variant="outline" className="w-full" onClick={() => setScanActive(false)}>
-                    Stop camera
-                  </Button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setScanActive(true);
-                    setScanError(null);
-                  }}
-                  className="flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-primary-200 bg-primary-50/40 px-4 py-10 text-center transition-colors hover:border-primary-300 hover:bg-primary-50"
-                >
-                  <span className="flex h-16 w-16 animate-soft-float items-center justify-center rounded-2xl bg-white text-primary-600 shadow-card">
-                    <ScanLine className="h-8 w-8" aria-hidden />
-                  </span>
-                  <span className="text-sm font-semibold text-slate-800">
-                    Open camera
-                  </span>
-                  <span className="max-w-[16rem] text-[11px] leading-relaxed text-slate-500">
-                    Point your camera at the QR code on the cafeteria counter.
-                  </span>
-                </button>
-              )}
-            </div>
-          </Card>
-
-          {scanError ? (
-            <Alert variant="danger" title="Scan did not work">
-              {scanError}
-            </Alert>
-          ) : null}
-
-          <Card className="p-4">
-            <p className="text-sm font-semibold text-slate-900">Or enter the cafeteria code</p>
-            <p className="mt-0.5 text-[11px] leading-relaxed text-slate-500">
-              The code is printed under the counter QR. You can also pick a cafeteria on your
-              campus below.
-            </p>
-            <form onSubmit={submitCode} className="mt-3 flex gap-2">
-              <Input
-                value={codeInput}
-                onChange={(event) => setCodeInput(event.target.value.toUpperCase().slice(0, 30))}
-                placeholder="V-CAMPUS-001"
-                className="font-mono uppercase"
-                aria-label="Vendor code"
-                autoComplete="off"
-                spellCheck={false}
-              />
-              <Button type="submit" loading={scanningBusy} disabled={scanningBusy}>
-                Open
-              </Button>
-            </form>
-
-            <div className="mt-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">
-                Cafeterias at {student?.university.name ?? 'your campus'}
-              </p>
-              {vendorLoadError ? (
-                <p className="mt-2 text-xs leading-relaxed text-amber-700" role="status">
-                  The cafeteria list did not load. Use the QR or the code on the counter.
-                </p>
-              ) : null}
-              {!vendorLoadError && campusVendors.length === 0 ? (
-                <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                  No cafeterias are open right now. Scan the counter QR or enter its code.
-                </p>
-              ) : null}
-              <div className="mt-2 space-y-2">
-                {demoVendors.map((vendor) => (
-                  <button
-                    key={vendor.code}
-                    type="button"
-                    onClick={() => void scanVendor({ code: vendor.code })}
-                    disabled={scanningBusy}
-                    className="flex min-h-[48px] w-full items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition-colors hover:border-primary-200 hover:bg-primary-50/40 disabled:opacity-60"
-                  >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                      <Store className="h-4 w-4" aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-xs font-semibold text-slate-800">
-                        {vendor.name}
-                      </span>
-                      <span className="block font-mono text-[10px] text-slate-400">
-                        {vendor.code}
-                      </span>
-                    </span>
-                    {scanningBusy && busyCode === vendor.code ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-primary-600" aria-hidden />
-                    ) : (
-                      <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" aria-hidden />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Card>
-        </>
+          {/* 4. Typing the code is the fallback, so it comes last and stays small. */}
+          <form onSubmit={submitCode} className="flex gap-2">
+            <Input
+              value={codeInput}
+              onChange={(event) => setCodeInput(event.target.value.toUpperCase().slice(0, 30))}
+              placeholder="Cafeteria code"
+              className="font-mono uppercase"
+              aria-label="Cafeteria code"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <Button type="submit" variant="outline" loading={scanningBusy} disabled={scanningBusy}>
+              Open
+            </Button>
+          </form>
+        </div>
       ) : null}
 
       {phase === 'menu' && menu ? (
-        <>
+        <div key="menu" className="page-enter space-y-5">
           <section
             className="relative overflow-hidden rounded-2xl bg-navy p-4 text-white sm:p-5"
             aria-label="Cafeteria"
@@ -776,7 +757,7 @@ export default function PayPage() {
                     onClick={() => setCategory(item)}
                     aria-pressed={selected}
                     className={cn(
-                      'min-h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors',
+                      'min-h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-[background-color,color,border-color,transform] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] active:scale-95',
                       selected
                         ? 'border-navy bg-navy text-white'
                         : 'border-navy/15 bg-white text-navy hover:bg-navy-50',
@@ -804,7 +785,7 @@ export default function PayPage() {
           ) : (
             <>
               <h2 className="sr-only">{category === 'All' ? 'All dishes' : category}</h2>
-              <div className="stagger-in grid grid-cols-2 gap-3 pb-28 sm:grid-cols-3 lg:grid-cols-4 lg:pb-0">
+              <div key={category} className="stagger-in grid grid-cols-2 gap-3 pb-28 sm:grid-cols-3 lg:grid-cols-4 lg:pb-0">
                 {visibleItems.map((item, index) => (
                   <FoodProductCard
                     key={item.id}
@@ -840,11 +821,11 @@ export default function PayPage() {
               </button>
             </div>
           ) : null}
-        </>
+        </div>
       ) : null}
 
       {phase === 'payment' && order ? (
-        <section className="mx-auto w-full max-w-lg space-y-4">
+        <section className="page-enter mx-auto w-full max-w-lg space-y-4">
           <PageHeader
             eyebrow={order.paymentTest ? 'Kupon test gateway' : 'Mobile money'}
             title={order.paymentTest ? 'Payment is processing' : 'Approve the payment on your phone'}
@@ -918,7 +899,7 @@ export default function PayPage() {
       ) : null}
 
       {phase === 'payment-failed' && order ? (
-        <section className="mx-auto w-full max-w-lg space-y-4">
+        <section className="page-enter mx-auto w-full max-w-lg space-y-4">
           <PageHeader
             eyebrow="Payment not confirmed"
             title="No coupon was issued"
