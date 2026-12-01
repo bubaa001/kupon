@@ -11,7 +11,13 @@ export type GoalStep = {
   /** One line on why or how, shown on the next step to do. */
   hint?: string;
   done: boolean;
-  action?: { label: string; href?: string; onClick?: () => void | Promise<void> };
+  action?: {
+    label: string;
+    href?: string;
+    onClick?: () => void | Promise<void>;
+    /** quiet: a plain text button, for secondary choices such as Cancel. */
+    variant?: 'quiet';
+  };
   /** Rough effort, e.g. "1 min". Shown on the next step. */
   eta?: string;
   /** Optional steps can be skipped; the skip is remembered on this device. */
@@ -34,6 +40,9 @@ const ARRIVE_MS = 1400;
 export function GoalChecklist({
   title,
   steps,
+  header,
+  subtitle,
+  minimisable = true,
   doneTitle = "You're all set",
   doneHint,
   dismissKey,
@@ -49,6 +58,12 @@ export function GoalChecklist({
    */
   dismissKey?: string;
   className?: string;
+  /** Shown above the title, e.g. the dish and cafeteria of an order. */
+  header?: React.ReactNode;
+  /** Small line under the title instead of "2 of 4 complete" (the count stays in the ring). */
+  subtitle?: React.ReactNode;
+  /** Live orders should always stay open, so minimising can be turned off. */
+  minimisable?: boolean;
 }) {
   const [skipped, setSkipped] = useState<string[]>([]);
   const [minimised, setMinimised] = useState(false);
@@ -93,7 +108,9 @@ export function GoalChecklist({
     if (!before) return; // first render: no animation for steps already done
     const fresh = [...now].filter((id) => !before.has(id));
     if (fresh.length === 0) return;
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(12);
+    // Browsers only allow vibration after the person has tapped the page.
+    const activation = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if ('vibrate' in navigator && (activation?.hasBeenActive ?? true)) navigator.vibrate(12);
     let partyStart: number | undefined;
     let partyEnd: number | undefined;
     if (now.size === totalSteps) {
@@ -160,6 +177,7 @@ export function GoalChecklist({
       aria-label={title}
       className={cn('animate-fade-up rounded-2xl border border-navy/[0.08] bg-white p-4 shadow-card sm:p-5', className)}
     >
+      {header ? <div className="mb-4">{header}</div> : null}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 key={allDone ? 'done' : 'open'} className="animate-fade-up text-base font-semibold text-navy">
@@ -168,6 +186,8 @@ export function GoalChecklist({
           <p className="mt-0.5 text-sm text-ink-muted" aria-live="polite">
             {allDone && doneHint ? (
               doneHint
+            ) : subtitle && !allDone ? (
+              subtitle
             ) : (
               <>
                 <span key={completed.length} className="tab-icon-pop inline-block font-semibold text-navy tabular">
@@ -186,7 +206,7 @@ export function GoalChecklist({
         <div className="relative flex shrink-0 items-center gap-1">
           {celebrate ? <Confetti /> : null}
           <ProgressRing total={steps.length} done={completed.length} />
-          {!allDone ? (
+          {!allDone && minimisable ? (
             <button
               type="button"
               onClick={() => {
@@ -217,7 +237,7 @@ export function GoalChecklist({
       <div
         className={cn(
           'grid transition-[grid-template-rows,opacity] duration-500',
-          minimised && !allDone ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
+          minimised && minimisable && !allDone ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
         )}
         style={{ transitionTimingFunction: 'var(--ease-out-soft)' }}
       >
@@ -385,9 +405,11 @@ function StepAction({
 }) {
   const className = cn(
     'inline-flex h-8 shrink-0 items-center rounded-lg px-3 text-xs font-semibold transition-[transform,background-color,color,border-color] duration-300 active:scale-95',
-    primary
-      ? 'border border-navy bg-navy text-white hover:bg-navy-800'
-      : 'border border-navy/15 bg-white text-navy hover:bg-navy-50',
+    step.action?.variant === 'quiet'
+      ? 'text-ink-muted hover:text-red-600'
+      : primary
+        ? 'border border-navy bg-navy text-white hover:bg-navy-800'
+        : 'border border-navy/15 bg-white text-navy hover:bg-navy-50',
   );
   if (step.action?.href) {
     return (

@@ -267,6 +267,20 @@ export default function PayPage() {
     phase === 'scan' && (pendingPaymentOrders.length > 0 || pendingOrders.length > 0),
   );
 
+  // Withdraw an unpaid order (nothing to refund), then go back to choosing.
+  async function cancelOrder(target: OrderView) {
+    if (!window.confirm('Cancel this order? You have not paid anything.')) return;
+    try {
+      await postJson(`/api/student/orders/${encodeURIComponent(target.id)}/cancel`, {});
+      setPendingOrders((previous) => previous.filter((entry) => entry.id !== target.id));
+      toast.success('Order cancelled. Nothing was charged.');
+      resetToScan();
+      void refreshPending(true);
+    } catch (error) {
+      toast.error(error instanceof ApiClientError ? error.message : 'Could not cancel. Try again.');
+    }
+  }
+
   const openCoupon = useCallback((next: OrderView) => {
     setOrder(next);
     setUseCredit(next.useCafeteriaCredit);
@@ -983,7 +997,7 @@ export default function PayPage() {
 
       {phase === 'coupon' && order ? (
         <div key="coupon" className="page-enter space-y-4">
-          <OrderTracker order={order} />
+          <OrderTracker order={order} onCancel={() => cancelOrder(order)} />
           {order.cafeteriaNotice ? <CafeteriaNoticeAlert notice={order.cafeteriaNotice} /> : null}
           {order.status === 'AWAITING_PAYMENT' ? (
             <Card className="space-y-4 p-5">

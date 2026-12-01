@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Check, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { FoodImage } from '@/components/food/food-image';
+import { GoalChecklist, type GoalStep } from '@/components/ui/goal-checklist';
 import { cn, formatTZS, relativeTime } from '@/lib/utils';
 import type { OrderStatus, OrderView } from '@/lib/orders/types';
 
@@ -24,9 +25,22 @@ type Stage = {
   short: string;
 };
 
-export function orderStage(status: OrderStatus, hasCode = true): Stage {
+/** After this long without an answer, say so honestly and offer a way out. */
+export const SLOW_ACCEPT_MS = 10 * 60_000;
+
+export function orderStage(status: OrderStatus, hasCode = true, waitedMs = 0): Stage {
   switch (status) {
     case 'AWAITING_ACCEPTANCE':
+      if (waitedMs > SLOW_ACCEPT_MS) {
+        return {
+          step: 1,
+          title: 'Still waiting for the cafeteria',
+          short: 'No answer yet',
+          hint: "They may be busy or closed. You haven't paid, so you can cancel.",
+          tone: 'stop',
+          action: 'View',
+        };
+      }
       return {
         step: 1,
         title: 'The cafeteria is checking your order',
@@ -92,8 +106,8 @@ export function orderStage(status: OrderStatus, hasCode = true): Stage {
     case 'CANCELLED':
       return {
         step: 1,
-        title: 'The cafeteria could not take this order',
-            short: 'Not accepted',
+        title: 'Order cancelled',
+            short: 'Cancelled',
         hint: 'No payment was taken. Try another dish or cafeteria.',
         tone: 'stop',
         action: 'View',
@@ -128,101 +142,118 @@ function useTick() {
   }, []);
 }
 
-/** Four dots joined by a bar that fills up to the current step. */
-function StepBar({ stage }: { stage: Stage }) {
-  const tone = TONE[stage.tone];
-  const doneUpTo = Math.min(stage.step, STEPS.length); // steps before this are complete
-  const fill = stage.tone === 'stop' ? 0 : Math.min(1, (doneUpTo - 0.5) / (STEPS.length - 1));
+/** The dish, cafeteria and price, shown on top of the order checklist. */
+function OrderHeader({ order }: { order: OrderView }) {
+  const hero = order.items[0];
+  const extra = Math.max(0, order.itemCount - 1);
   return (
-    <div>
-      <div className="relative mx-2 h-1 rounded-full bg-navy/10">
-        <span
-          className={cn('absolute inset-y-0 left-0 rounded-full transition-[width] duration-700', tone.fill)}
-          style={{ width: `${Math.max(0, fill) * 100}%`, transitionTimingFunction: 'var(--ease-out-soft)' }}
-        />
+    <div className="flex items-center gap-3">
+      <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-navy-50">
+        <FoodImage src={hero?.imageUrl} name={hero?.name ?? 'Meal'} className="absolute inset-0" />
       </div>
-      <ol className="-mt-[9px] grid grid-cols-4">
-        {STEPS.map((label, index) => {
-          const complete = index < doneUpTo && stage.tone !== 'stop';
-          const current = index === doneUpTo && stage.tone !== 'done';
-          return (
-            <li key={label} className="flex flex-col items-center gap-1.5 first:items-start last:items-end">
-              <span
-                className={cn(
-                  'flex h-[14px] w-[14px] items-center justify-center rounded-full ring-4 ring-white transition-colors duration-300',
-                  complete ? tone.fill : current ? 'bg-white' : 'bg-navy/15',
-                  current && 'border-2 border-current',
-                  current && tone.text,
-                )}
-              >
-                {complete ? <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} aria-hidden /> : null}
-                {current && stage.tone === 'wait' ? (
-                  <span className={cn('h-1.5 w-1.5 animate-pulse rounded-full', tone.dot)} />
-                ) : null}
-              </span>
-              <span
-                className={cn(
-                  'text-[11px] font-medium',
-                  complete || current ? 'text-navy' : 'text-ink-muted',
-                )}
-              >
-                {label}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-base font-semibold text-navy">
+          {hero?.name ?? 'Your order'}
+          {extra > 0 ? <span className="ml-1 text-sm font-medium text-ink-muted">+{extra} more</span> : null}
+        </p>
+        <p className="truncate text-sm text-ink-muted">
+          {order.vendor.name} · {formatTZS(order.total)}
+        </p>
+      </div>
     </div>
   );
 }
 
 /**
- * The full tracker at the top of an open order: what is happening now, what to
- * do, and how far along the order is.
+ * The live order as an animated checklist, the same pattern as the cafeteria
+ * setup card: Sent → Cafeteria accepts → Pay → Collect. Each step ticks and
+ * folds into Completed as the order moves, the ring fills, and collecting the
+ * meal finishes the goal with confetti.
  */
-export function OrderTracker({ order, className }: { order: OrderView; className?: string }) {
+export function OrderTracker({
+  order,
+  onCancel,
+  className,
+}: {
+  order: OrderView;
+  /** Cancel an unpaid order. Shown on the "Cafeteria accepts" step. */
+  onCancel?: () => Promise<void> | void;
+  className?: string;
+}) {
   useTick();
-  const stage = orderStage(order.status, Boolean(order.couponCode));
-  const tone = TONE[stage.tone];
-  const hero = order.items[0];
-  const extra = Math.max(0, order.itemCount - 1);
+  const waitedMs = Date.now() - new Date(order.createdAt).getTime();
+  const stage = orderStage(order.status, Boolean(order.couponCode), waitedMs);
+  const status = order.status;
+  const slow = status === 'AWAITING_ACCEPTANCE' && waitedMs > SLOW_ACCEPT_MS;
+  const ended = status === 'CANCELLED' || status === 'EXPIRED' || status === 'PAYMENT_FAILED';
+
+  if (ended) {
+    const tone = TONE[stage.tone];
+    return (
+      <section
+        aria-live="polite"
+        className={cn('animate-fade-up rounded-2xl border border-navy/[0.08] bg-white p-4 shadow-card sm:p-5', className)}
+      >
+        <OrderHeader order={order} />
+        <div className="mt-4 flex items-start gap-2">
+          <span className={cn('mt-[7px] h-2 w-2 shrink-0 rounded-full', tone.dot)} />
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold leading-snug tracking-[-0.02em] text-navy">{stage.title}</h2>
+            <p className="mt-1 text-sm leading-relaxed text-ink-muted">{stage.hint}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const accepted = status !== 'AWAITING_ACCEPTANCE';
+  const paid = status === 'PENDING' || status === 'VERIFIED';
+  const steps: GoalStep[] = [
+    { id: 'sent', title: 'Order sent', done: true },
+    {
+      id: 'accept',
+      title: slow ? 'Cafeteria has not answered' : 'Cafeteria accepts',
+      hint: slow ? stage.hint : "Usually a minute or two. You don't pay until they accept.",
+      done: accepted,
+      action:
+        onCancel && !accepted
+          ? { label: slow ? 'Cancel order' : 'Cancel', onClick: onCancel, variant: slow ? undefined : 'quiet' }
+          : undefined,
+    },
+    {
+      id: 'pay',
+      title: `Pay ${formatTZS(order.total)}`,
+      hint:
+        status === 'PAYMENT_PENDING'
+          ? 'Confirming your payment. Approve it on your phone if asked.'
+          : 'Tap Pay below. Your coupon appears straight away.',
+      done: paid,
+      action:
+        onCancel && status === 'AWAITING_PAYMENT'
+          ? { label: 'Cancel', onClick: onCancel, variant: 'quiet' }
+          : undefined,
+    },
+    {
+      id: 'collect',
+      title: 'Show your code and collect',
+      hint: order.couponCode
+        ? 'Show the coupon below at the counter to get your meal.'
+        : 'Your coupon is on hold while a problem is checked.',
+      done: status === 'VERIFIED',
+    },
+  ];
 
   return (
-    <section
-      aria-live="polite"
-      className={cn('animate-fade-up rounded-2xl border border-navy/[0.08] bg-white p-4 shadow-card sm:p-5', className)}
-    >
-      <div className="flex items-center gap-3">
-        <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-navy-50">
-          <FoodImage src={hero?.imageUrl} name={hero?.name ?? 'Meal'} className="absolute inset-0" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-base font-semibold text-navy">
-            {hero?.name ?? 'Your order'}
-            {extra > 0 ? <span className="ml-1 text-sm font-medium text-ink-muted">+{extra} more</span> : null}
-          </p>
-          <p className="truncate text-sm text-ink-muted">
-            {order.vendor.name} · {formatTZS(order.total)}
-          </p>
-        </div>
-      </div>
-
-      <div className="mt-4 flex items-start gap-2">
-        <span className={cn('mt-[7px] h-2 w-2 shrink-0 rounded-full', tone.dot, stage.tone === 'wait' && 'animate-pulse')} />
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold leading-snug tracking-[-0.02em] text-navy">{stage.title}</h2>
-          <p className="mt-1 text-sm leading-relaxed text-ink-muted">{stage.hint}</p>
-        </div>
-      </div>
-
-      <div className="mt-5">
-        <StepBar stage={stage} />
-      </div>
-
-      <p className="mt-4 text-xs text-ink-muted">
-        Sent {relativeTime(order.createdAt)} · Ref {order.reference.replace('ORD-', '')}
-      </p>
-    </section>
+    <GoalChecklist
+      className={className}
+      header={<OrderHeader order={order} />}
+      title={stage.title}
+      subtitle={`Sent ${relativeTime(order.createdAt)} · Ref ${order.reference.replace('ORD-', '')}`}
+      doneTitle="Collected. Enjoy your meal!"
+      doneHint="This coupon has been used."
+      minimisable={false}
+      steps={steps}
+    />
   );
 }
 
@@ -235,7 +266,11 @@ export function ActiveOrderRow({
   onOpen: (order: OrderView) => void;
 }) {
   useTick();
-  const stage = orderStage(order.status, Boolean(order.couponCode));
+  const stage = orderStage(
+    order.status,
+    Boolean(order.couponCode),
+    Date.now() - new Date(order.createdAt).getTime(),
+  );
   const tone = TONE[stage.tone];
   const hero = order.items[0];
   const extra = Math.max(0, order.itemCount - 1);
