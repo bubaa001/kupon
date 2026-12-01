@@ -177,7 +177,7 @@ export function MenuPreview({
           </ul>
 
           {itemCount > 0 ? (
-            <div className="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] z-20 px-4 lg:static lg:mt-4 lg:px-0">
+            <div className="fixed inset-x-0 bottom-[calc(92px+env(safe-area-inset-bottom))] z-20 px-4 lg:static lg:mt-4 lg:px-0">
               <div className="mx-auto flex max-w-md animate-order-in items-center gap-3 rounded-2xl border border-emerald-200 bg-white p-3 shadow-lift lg:max-w-none">
                 <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
                   <ShoppingBag className="h-5 w-5" aria-hidden />

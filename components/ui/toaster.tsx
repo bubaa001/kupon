@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { Toaster } from 'sonner';
 
 export function AppToaster() {
@@ -8,9 +9,10 @@ export function AppToaster() {
       position="top-center"
       richColors
       closeButton
+      style={{ '--normal-bg': 'rgb(255 255 255 / 0.78)' } as CSSProperties}
       toastOptions={{
         classNames: {
-          toast: 'rounded-xl border border-slate-200 shadow-lift font-sans',
+          toast: 'glass-toast rounded-2xl border border-white/70 shadow-lift font-sans',
           title: 'text-sm font-semibold',
           description: 'text-xs text-slate-500',
         },

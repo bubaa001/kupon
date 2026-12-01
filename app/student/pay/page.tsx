@@ -823,7 +823,7 @@ export default function PayPage() {
           )}
 
           {itemCount > 0 ? (
-            <div className="fixed inset-x-0 bottom-[calc(72px+env(safe-area-inset-bottom))] z-20 px-4 lg:sticky lg:bottom-6 lg:px-0">
+            <div className="fixed inset-x-0 bottom-[calc(92px+env(safe-area-inset-bottom))] z-20 px-4 lg:sticky lg:bottom-6 lg:px-0">
               <button
                 key={itemCount}
                 type="button"

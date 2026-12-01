@@ -35,13 +35,18 @@ const DialogContent = React.forwardRef<
       ref={ref}
       className={cn(
         // Phones: a bottom sheet that scrolls, so the keyboard never hides the actions.
-        'fixed inset-x-0 bottom-0 z-50 grid max-h-[88dvh] w-full gap-4 overflow-y-auto overscroll-contain rounded-t-2xl border border-b-0 border-navy/10 bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lift duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
+        'glass-sheet fixed inset-x-0 bottom-0 z-50 grid max-h-[88dvh] w-full gap-4 overflow-y-auto overscroll-contain rounded-t-[28px] border border-b-0 border-white/70 p-5 pt-7 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-lift duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom',
         // Larger screens: a centred dialog.
-        'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[92dvh] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border-b sm:p-6 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
+        'sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[92dvh] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:border-b sm:border-navy/10 sm:p-6 sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95',
         className,
       )}
       {...props}
     >
+      {/* Grab handle, phones only. */}
+      <span
+        aria-hidden
+        className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-navy/20 sm:hidden"
+      />
       {children}
       <DialogPrimitive.Close className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500">
         <X className="h-4 w-4" />
@@ -61,7 +66,7 @@ function DialogFooter({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
     <div
       className={cn(
         // On phones the actions stick to the bottom of the sheet while its body scrolls.
-        'sticky bottom-[calc(-1.25rem-env(safe-area-inset-bottom))] -mx-5 -mb-5 flex flex-col-reverse gap-2 border-t border-navy/10 bg-white px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3',
+        'sticky bottom-[calc(-1.25rem-env(safe-area-inset-bottom))] -mx-5 -mb-5 flex flex-col-reverse gap-2 glass-sheet-footer border-t border-navy/10 px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3',
         'sm:static sm:mx-0 sm:mb-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:p-0',
         className,
       )}

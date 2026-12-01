@@ -124,6 +124,8 @@ export function AppShell({
   const overflow = allItems.filter((item) => !tabs.includes(item));
   const overflowActive = overflow.some((item) => isNavActive(pathname, item.href, homeHref));
   const tabCount = tabs.length + 1;
+  const activeTab = tabs.findIndex((item) => isNavActive(pathname, item.href, homeHref));
+  const lensIndex = activeTab >= 0 ? activeTab : overflowActive ? tabs.length : -1;
 
   const doSignOut = () => void signOut(signOutTo);
 
@@ -190,14 +192,14 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-64">
-        {/* Mobile top bar: solid navy so the brand stays visible over any page. */}
-        <header className="sticky top-0 z-20 bg-navy text-white lg:hidden">
+        {/* Mobile top bar: navy liquid glass; content scrolls softly underneath. */}
+        <header className="glass glass--dark sticky top-0 z-20 text-white lg:hidden">
           <div className="flex h-14 items-center justify-between gap-3 px-4">
             <Logo href={homeHref} variant="light" size="sm" />
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="flex min-h-10 items-center gap-2 rounded-full bg-white/[0.08] py-1 pl-1 pr-3 text-xs font-medium text-white"
+              className="flex min-h-10 items-center gap-2 rounded-full bg-white/[0.1] py-1 pl-1 pr-3 text-xs font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-transform duration-150 active:scale-95"
               aria-haspopup="dialog"
               aria-label="Open account menu"
             >
@@ -229,22 +231,31 @@ export function AppShell({
 
         <main
           className={cn(
-            'mx-auto w-full px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8',
+            'mx-auto w-full px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8',
             width === 'wide' ? 'max-w-[1440px]' : 'max-w-5xl',
           )}
         >
           {children}
         </main>
 
-        {/* Mobile tab bar: solid white, never translucent. */}
+        {/* Mobile tab bar: a floating liquid-glass pill with a lens that glides to the active tab. */}
         <nav
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-navy/10 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+          className="glass glass-rim fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-full lg:hidden"
           aria-label={`${roleLabel} navigation`}
         >
           <div
-            className="mx-auto grid h-16 max-w-lg items-stretch px-1"
+            className="relative grid h-16 items-stretch p-1.5"
             style={{ gridTemplateColumns: `repeat(${tabCount}, minmax(0, 1fr))` }}
           >
+            <span
+              aria-hidden
+              className="glass-lens pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full"
+              style={{
+                width: `calc((100% - 12px) / ${tabCount})`,
+                transform: `translateX(${Math.max(lensIndex, 0) * 100}%)`,
+                opacity: lensIndex >= 0 ? 1 : 0,
+              }}
+            />
             {tabs.map((item) => {
               const Icon = item.icon;
               const active = isNavActive(pathname, item.href, homeHref);
@@ -253,21 +264,25 @@ export function AppShell({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className="relative flex flex-col items-center justify-center gap-1 text-[10px] font-medium"
+                  className="relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-transform duration-150 active:scale-90"
                 >
-                  {active ? (
-                    <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-gold" />
-                  ) : null}
                   <span
                     className={cn(
-                      'flex h-8 items-center justify-center rounded-full transition-colors',
-                      item.primary ? 'w-12 bg-navy text-gold' : 'w-8',
-                      !item.primary && (active ? 'text-navy' : 'text-ink-muted'),
+                      'flex h-7 items-center justify-center rounded-full transition-colors',
+                      item.primary
+                        ? 'w-11 bg-navy text-gold shadow-[inset_0_1px_0_rgb(255_255_255/0.2)]'
+                        : 'w-7',
+                      !item.primary && (active ? 'text-navy' : 'text-navy/60'),
                     )}
                   >
                     <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.3 : 1.9} />
                   </span>
-                  <span className={cn('truncate', active ? 'font-semibold text-navy' : 'text-ink-muted')}>
+                  <span
+                    className={cn(
+                      'max-w-full truncate px-0.5',
+                      active ? 'font-semibold text-navy' : 'text-navy/70',
+                    )}
+                  >
                     {item.shortLabel ?? item.label}
                   </span>
                 </Link>
@@ -276,21 +291,18 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="relative flex flex-col items-center justify-center gap-1 text-[10px] font-medium"
+              className="relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-medium transition-transform duration-150 active:scale-90"
               aria-haspopup="dialog"
             >
-              {overflowActive ? (
-                <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-gold" />
-              ) : null}
               <span
                 className={cn(
-                  'flex h-8 w-8 items-center justify-center',
-                  overflowActive ? 'text-navy' : 'text-ink-muted',
+                  'flex h-7 w-7 items-center justify-center',
+                  overflowActive ? 'text-navy' : 'text-navy/60',
                 )}
               >
                 <MoreHorizontal className="h-[19px] w-[19px]" />
               </span>
-              <span className={overflowActive ? 'font-semibold text-navy' : 'text-ink-muted'}>More</span>
+              <span className={overflowActive ? 'font-semibold text-navy' : 'text-navy/70'}>More</span>
             </button>
           </div>
         </nav>
