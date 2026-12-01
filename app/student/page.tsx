@@ -133,36 +133,28 @@ export default function StudentHomePage() {
     {
       label: t('stats.today'),
       value: formatTZS(data.stats.todaySpent),
-      hint: 'Since midnight',
       icon: UtensilsCrossed,
     },
     {
       label: t('stats.week'),
       value: formatTZS(data.stats.weekSpent),
-      hint: 'Weekly spend',
       icon: CalendarDays,
     },
     {
       label: t('stats.meals'),
       value: String(data.stats.mealsThisWeek),
-      hint: 'Paid orders',
       icon: ChefHat,
     },
     {
       label: t('stats.coupons'),
       value: String(data.stats.couponsUsed),
-      hint: 'Verified at the counter',
       icon: Receipt,
     },
   ];
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        eyebrow={`${data.student.university.code} · Cafeteria ordering`}
-        title={`${t(greetingKey())}, ${firstName}`}
-        description={t('home.lead')}
-      />
+      <PageHeader title={`${t(greetingKey())}, ${firstName}`} />
 
       <section
         className="relative isolate overflow-hidden rounded-2xl bg-navy p-5 text-white sm:p-7"
@@ -172,22 +164,11 @@ export default function StudentHomePage() {
           aria-hidden
           className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent"
         />
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold">
-              {t('home.heroEyebrow')}
-            </p>
-            <p className="mt-3 text-2xl font-medium leading-tight tracking-[-0.045em] sm:text-3xl">
-              {t('home.heroTitle')}
-            </p>
-            <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-navy-300">{t('home.heroBody')}</p>
-          </div>
-          <span className="hidden shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-navy-200 sm:inline-flex">
-            {data.student.university.code}
-          </span>
-        </div>
+        <p className="text-2xl font-medium leading-tight tracking-[-0.045em] sm:text-3xl">
+          {t('home.heroTitle')}
+        </p>
 
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <Button
             asChild
             variant="gold"
@@ -200,13 +181,6 @@ export default function StudentHomePage() {
               <ChevronRight className="h-4 w-4" aria-hidden />
             </Link>
           </Button>
-          <Link
-            href="/student/history"
-            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-sm font-medium text-navy-200 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            {t('home.history')}
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
         </div>
       </section>
 
@@ -256,7 +230,6 @@ export default function StudentHomePage() {
                   <dd className="mt-0.5 truncate text-base font-medium tracking-[-0.02em] tabular text-navy">
                     {item.value}
                   </dd>
-                  <dd className="text-[11px] text-ink-muted">{item.hint}</dd>
                 </div>
               </div>
             );
@@ -267,7 +240,6 @@ export default function StudentHomePage() {
       <Card className="p-5">
         <SectionHeading
           title={t('home.recent')}
-          description={t('home.recentLead')}
           actionLabel={t('home.allHistory')}
           actionHref="/student/history"
         />

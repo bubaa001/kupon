@@ -108,6 +108,22 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const [sheetOpen, setSheetOpen] = useState(false);
+  // The tab you just tapped. The lens moves to it at once, before the page has loaded.
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  useEffect(() => setPendingHref(null), [pathname]);
+
+  // iOS Safari only shows :active press states when a touch listener exists.
+  useEffect(() => {
+    const noop = () => {};
+    document.addEventListener('touchstart', noop, { passive: true });
+    return () => document.removeEventListener('touchstart', noop);
+  }, []);
+
+  const tapTab = (href: string) => {
+    setPendingHref(href);
+    // A tiny tick on Android phones; iPhones ignore it.
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) navigator.vibrate(8);
+  };
 
   // Keep this device's push subscription tied to whoever is signed in now.
   useEffect(() => {
@@ -128,8 +144,10 @@ export function AppShell({
   const primaryTab = tabs.find((item) => item.primary);
   if (primaryTab) slots.splice(Math.floor(slots.length / 2), 0, primaryTab);
   const tabCount = slots.length;
+  const isOn = (href: string) =>
+    pendingHref ? pendingHref === href : isNavActive(pathname, href, homeHref);
   const lensIndex = slots.findIndex((slot) =>
-    slot === 'more' ? overflowActive : !slot.primary && isNavActive(pathname, slot.href, homeHref),
+    slot === 'more' ? !pendingHref && overflowActive : !slot.primary && isOn(slot.href),
   );
 
   const doSignOut = () => void signOut(signOutTo);
@@ -254,13 +272,18 @@ export function AppShell({
           >
             <span
               aria-hidden
-              className="glass-lens pointer-events-none absolute inset-y-1.5 left-1.5 rounded-full"
+              className="tab-lens-track pointer-events-none absolute inset-y-1.5 left-1.5"
               style={{
                 width: `calc((100% - 12px) / ${tabCount})`,
                 transform: `translateX(${Math.max(lensIndex, 0) * 100}%)`,
-                opacity: lensIndex >= 0 ? 1 : 0,
               }}
-            />
+            >
+              <span
+                key={lensIndex}
+                className="glass-lens absolute inset-0 rounded-full"
+                style={{ opacity: lensIndex >= 0 ? 1 : 0 }}
+              />
+            </span>
             {slots.map((slot) => {
               if (slot === 'more') {
                 return (
@@ -280,7 +303,7 @@ export function AppShell({
                 );
               }
               const Icon = slot.icon;
-              const active = isNavActive(pathname, slot.href, homeHref);
+              const active = isOn(slot.href);
               if (slot.primary) {
                 return (
                   <Link
@@ -288,6 +311,7 @@ export function AppShell({
                     href={slot.href}
                     aria-current={active ? 'page' : undefined}
                     aria-label={slot.label}
+                    onClick={() => tapTab(slot.href)}
                     className="relative flex items-center justify-center"
                   >
                     <span
@@ -306,12 +330,17 @@ export function AppShell({
                   key={slot.href}
                   href={slot.href}
                   aria-current={active ? 'page' : undefined}
+                  onClick={() => tapTab(slot.href)}
                   className={cn(
-                    'relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] transition-transform duration-150 active:scale-90',
+                    'relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] transition-[transform,color] duration-200 active:scale-90',
                     active ? 'font-semibold text-navy' : 'font-medium text-navy/60',
                   )}
                 >
-                  <Icon className="h-5 w-5" strokeWidth={active ? 2.3 : 1.9} />
+                  <Icon
+                    key={active ? 'on' : 'off'}
+                    className={cn('h-5 w-5', active && 'tab-icon-pop')}
+                    strokeWidth={active ? 2.3 : 1.9}
+                  />
                   <span className="max-w-full truncate px-0.5">{slot.shortLabel ?? slot.label}</span>
                 </Link>
               );
