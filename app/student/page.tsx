@@ -149,6 +149,8 @@ function FirstMealChecklist({ data }: { data: StudentDashboardData }) {
             title: 'Turn on order alerts',
             hint: 'Get a buzz the moment the cafeteria accepts your order.',
             done: alerts === 'on',
+            optional: true,
+            eta: '5 sec',
             action: {
               label: 'Turn on',
               onClick: async () => {
@@ -168,6 +170,7 @@ function FirstMealChecklist({ data }: { data: StudentDashboardData }) {
       title: 'Order your first meal',
       hint: 'Scan the counter QR or pick a cafeteria. You pay only after they accept.',
       done: ordered,
+      eta: '1 min',
       action: { label: 'Order', href: '/student/pay' },
     },
     {
@@ -186,7 +189,15 @@ function FirstMealChecklist({ data }: { data: StudentDashboardData }) {
     },
   ];
 
-  return <GoalChecklist title="Your first Kupon meal" steps={steps} />;
+  return (
+    <GoalChecklist
+      title="Your first Kupon meal"
+      doneTitle="First meal done!"
+      doneHint="You know the whole flow now. Enjoy."
+      dismissKey="kupon-student-first-meal"
+      steps={steps}
+    />
+  );
 }
 
 export default function StudentHomePage() {
@@ -280,9 +291,10 @@ export default function StudentHomePage() {
       {/* New students turn alerts on from their checklist instead. */}
       {isNewStudent ? null : <PushPrompt />}
 
-      {isNewStudent ? (
-        <FirstMealChecklist data={data} />
-      ) : (
+      {/* Stays through the first collected meal so its finish can be celebrated, then hides. */}
+      {data.stats.couponsUsed <= 1 ? <FirstMealChecklist data={data} /> : null}
+
+      {isNewStudent ? null : (
         <>
       <Card className="animate-fade-up p-4 [animation-delay:60ms] motion-reduce:animate-none sm:p-5">
         <dl className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">

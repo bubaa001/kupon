@@ -32,7 +32,7 @@ export async function GET() {
     } as const;
 
     const now = new Date();
-    const [todayPayments, recentPayments, snapshot, menuItems, ordersWaiting, couponsReady, openCases, ordersEver] = await Promise.all([
+    const [todayPayments, recentPayments, snapshot, menuItems, ordersWaiting, couponsReady, openCases, ordersEver, teamCount, inviteCount] = await Promise.all([
       prisma.transaction.findMany({
         where: { ...baseWhere, createdAt: { gte: start, lte: end } },
         select: paymentSelect,
@@ -69,6 +69,8 @@ export async function GET() {
       }),
       prisma.creditRequest.count({ where: { vendorId: vendor.id, status: 'PENDING_FINANCE' } }),
       prisma.order.count({ where: { vendorId: vendor.id } }),
+      prisma.user.count({ where: { managedVendorId: vendor.id } }),
+      prisma.teamInvite.count({ where: { vendorId: vendor.id } }),
     ]);
 
     if (!snapshot) {
@@ -100,6 +102,7 @@ export async function GET() {
         hours: Boolean(snapshot.openTime && snapshot.closeTime),
         payout: parsePayoutAccount(snapshot.settlementAccount) !== null,
         firstOrder: ordersEver > 0,
+        team: teamCount + inviteCount > 0,
       },
       counts: {
         settled: transactionCount,

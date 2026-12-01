@@ -75,6 +75,7 @@ export function VendorHome() {
                 title: 'Name your cafeteria',
                 hint: 'Use the name on your sign and say what you serve. Students see this first.',
                 done: data.setup.described,
+                eta: '1 min',
                 action: { label: 'Start', href: '/vendor/profile' },
               },
               {
@@ -82,6 +83,7 @@ export function VendorHome() {
                 title: 'Add your dishes',
                 hint: 'Add at least one dish with a photo and price.',
                 done: data.setup.dishes,
+                eta: '3 min',
                 action: { label: 'Start', href: '/vendor/menu' },
               },
               {
@@ -89,6 +91,7 @@ export function VendorHome() {
                 title: 'Set opening hours',
                 hint: 'Students see when you are open, and orders close on time.',
                 done: data.setup.hours,
+                eta: '1 min',
                 action: { label: 'Start', href: '/vendor/menu' },
               },
               {
@@ -96,7 +99,17 @@ export function VendorHome() {
                 title: 'Add your payout account',
                 hint: 'Where your sales money is sent when you withdraw.',
                 done: data.setup.payout,
+                eta: '2 min',
                 action: { label: 'Start', href: '/vendor/profile' },
+              },
+              {
+                id: 'team',
+                title: 'Invite your staff',
+                hint: 'Staff can accept orders and check coupons at the counter.',
+                done: data.setup.team,
+                optional: true,
+                eta: '1 min',
+                action: { label: 'Invite', href: '/vendor/team' },
               },
               {
                 id: 'first-order',

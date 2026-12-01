@@ -1053,3 +1053,38 @@ html.dark:has(.app-shell) .bg-navy\/15:not(.keep-light, .keep-light *) { backgro
 html.dark:has(.app-shell) .ring-white:not(.keep-light, .keep-light *) { --tw-ring-color: #0f192d; }
 html.dark:has(.app-shell) .bg-white.border-current:not(.keep-light, .keep-light *) { background-color: #0f192d; }
 html.dark:has(.app-shell) .stroke-navy\/10 { stroke: rgb(255 255 255 / 0.12); }
+
+/* ---------- Goal checklist motion ----------
+   A finished row ticks, strikes through, then folds away; the step lands in
+   Completed with a soft green flash; the ring draws itself in. */
+.goal-row { display: grid; grid-template-rows: 1fr; }
+.goal-row > * { min-height: 0; overflow: hidden; }
+.goal-row--leave { animation: goal-fold 520ms var(--ease-out-soft) forwards; }
+@keyframes goal-fold {
+  0%, 45% { grid-template-rows: 1fr; opacity: 1; transform: none; }
+  100% { grid-template-rows: 0fr; opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+.goal-arrive { animation: goal-arrive 520ms var(--ease-spring) backwards; }
+@keyframes goal-arrive {
+  from { opacity: 0; transform: translateY(-14px); }
+}
+/* The next step's dashed circle turns slowly, so the eye finds it. */
+.goal-spin { animation: goal-spin 6s linear infinite; }
+@keyframes goal-spin { to { transform: rotate(360deg); } }
+.goal-ring-done { animation: goal-ring-done 700ms var(--ease-spring) 300ms backwards; }
+@keyframes goal-ring-done {
+  0% { transform: rotate(-90deg) scale(1); }
+  40% { transform: rotate(-90deg) scale(1.18); }
+  100% { transform: rotate(-90deg) scale(1); }
+}
+.goal-celebrate { animation: goal-celebrate 560ms var(--ease-spring) backwards; }
+@keyframes goal-celebrate {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+}
+
+.goal-confetti { animation: goal-confetti 1100ms cubic-bezier(0.15, 0.7, 0.3, 1) forwards; }
+@keyframes goal-confetti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 26px)) rotate(var(--spin)); }
+}
