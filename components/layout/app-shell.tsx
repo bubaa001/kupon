@@ -215,14 +215,14 @@ export function AppShell({
       </aside>
 
       <div className="lg:pl-64">
-        {/* Mobile top bar: navy liquid glass; content scrolls softly underneath. */}
-        <header className="glass glass--dark sticky top-0 z-20 text-white lg:hidden">
+        {/* Mobile top bar: light frosted glass like iOS; content scrolls softly underneath. */}
+        <header className="glass-bar sticky top-0 z-20 text-navy lg:hidden">
           <div className="flex h-14 items-center justify-between gap-3 px-4">
-            <Logo href={homeHref} variant="light" size="sm" />
+            <Logo href={homeHref} size="sm" />
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              className="flex min-h-10 items-center gap-2 rounded-full bg-white/[0.1] py-1 pl-1 pr-3 text-xs font-medium text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.18)] transition-transform duration-150 active:scale-95"
+              className="flex min-h-10 items-center gap-2 rounded-full border border-navy/[0.08] bg-white/70 py-1 pl-1 pr-3 text-xs font-semibold text-navy shadow-[inset_0_1px_0_rgb(255_255_255/0.9)] transition-transform duration-150 active:scale-95"
               aria-haspopup="dialog"
               aria-label="Open account menu"
             >
