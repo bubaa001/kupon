@@ -1052,3 +1052,4 @@ html.dark:has(.app-shell) .bg-navy\/10:not(.keep-light, .keep-light *) { backgro
 html.dark:has(.app-shell) .bg-navy\/15:not(.keep-light, .keep-light *) { background-color: rgb(255 255 255 / 0.16); }
 html.dark:has(.app-shell) .ring-white:not(.keep-light, .keep-light *) { --tw-ring-color: #0f192d; }
 html.dark:has(.app-shell) .bg-white.border-current:not(.keep-light, .keep-light *) { background-color: #0f192d; }
+html.dark:has(.app-shell) .stroke-navy\/10 { stroke: rgb(255 255 255 / 0.12); }

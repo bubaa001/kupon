@@ -15,6 +15,7 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/empty-state';
 import { VendorQrCard } from '@/components/orders/vendor-qr-card';
+import { GoalChecklist } from '@/components/ui/goal-checklist';
 import { cn, formatDate, formatTZS } from '@/lib/utils';
 import { useApiData } from '../_lib/use-api';
 import type { VendorStats } from '../_lib/types';
@@ -62,6 +63,51 @@ export function VendorHome() {
 
       {data ? (
         <>
+          <GoalChecklist
+            title="Get ready for your first order"
+            doneTitle="Your cafeteria is live"
+            doneHint="Students can find you, order and pay."
+            dismissKey="kupon-vendor-setup-done"
+            steps={[
+              { id: 'approved', title: 'Account approved', done: true },
+              {
+                id: 'name',
+                title: 'Name your cafeteria',
+                hint: 'Use the name on your sign and say what you serve. Students see this first.',
+                done: data.setup.described,
+                action: { label: 'Start', href: '/vendor/profile' },
+              },
+              {
+                id: 'dishes',
+                title: 'Add your dishes',
+                hint: 'Add at least one dish with a photo and price.',
+                done: data.setup.dishes,
+                action: { label: 'Start', href: '/vendor/menu' },
+              },
+              {
+                id: 'hours',
+                title: 'Set opening hours',
+                hint: 'Students see when you are open, and orders close on time.',
+                done: data.setup.hours,
+                action: { label: 'Start', href: '/vendor/menu' },
+              },
+              {
+                id: 'payout',
+                title: 'Add your payout account',
+                hint: 'Where your sales money is sent when you withdraw.',
+                done: data.setup.payout,
+                action: { label: 'Start', href: '/vendor/profile' },
+              },
+              {
+                id: 'first-order',
+                title: 'Take your first order',
+                hint: 'Print your counter QR and put it where students queue.',
+                done: data.setup.firstOrder,
+                action: { label: 'Print QR', href: '/qr-poster' },
+              },
+            ]}
+          />
+
           <section
             className="relative overflow-hidden rounded-2xl bg-navy p-5 text-white animate-fade-up sm:p-6"
             aria-label="Today"

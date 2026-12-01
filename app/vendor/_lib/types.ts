@@ -41,6 +41,8 @@ export type VendorStats = {
   recentSales: SaleRow[];
   /** Live items that need someone: requests to accept, coupons to hand out, cases for Finance. */
   attention: { ordersWaiting: number; couponsReady: number; openCases: number };
+  /** What a new cafeteria still has to do before its first order. */
+  setup: { described: boolean; dishes: boolean; hours: boolean; payout: boolean; firstOrder: boolean };
   counts: { settled: number; pending: number; failed: number };
 };
 

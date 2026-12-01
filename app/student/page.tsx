@@ -31,6 +31,9 @@ import { PushPrompt } from '@/components/student/push-prompt';
 import { ErrorState } from './_components/error-state';
 import { TransactionRow } from './_components/transaction-row';
 import type { StudentDashboardData } from './_lib/types';
+import { toast } from 'sonner';
+import { GoalChecklist, type GoalStep } from '@/components/ui/goal-checklist';
+import { enablePush, pushSupported } from '@/lib/push-client';
 
 function greetingKey() {
   const hour = new Date().getHours();
@@ -118,33 +121,72 @@ function HomeSkeleton() {
   );
 }
 
-const HOW_IT_WORKS = [
-  { title: 'Pick your meal', body: 'Scan the QR on the counter, or tap a cafeteria, and choose dishes.' },
-  { title: 'The cafeteria accepts', body: "They confirm it's available. You don't pay until they do." },
-  { title: 'Pay on your phone', body: 'Your coupon appears as soon as the payment is confirmed.' },
-  { title: 'Show your code', body: 'Show the coupon at the counter and collect your food.' },
-];
+/**
+ * A new student's first goal: one meal through Kupon, step by step. Each step
+ * ticks itself as the order moves; alerts can be switched on right here.
+ */
+function FirstMealChecklist({ data }: { data: StudentDashboardData }) {
+  const [alerts, setAlerts] = useState<'on' | 'off' | 'unsupported'>('off');
 
-/** First-day guide: the same four steps the order tracker uses. */
-function HowItWorks() {
-  return (
-    <Card className="animate-fade-up p-5 [animation-delay:60ms] motion-reduce:animate-none">
-      <h2 className="text-base font-semibold text-navy">How Kupon works</h2>
-      <ol className="mt-4 space-y-4">
-        {HOW_IT_WORKS.map((step, index) => (
-          <li key={step.title} className="flex gap-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-semibold text-gold">
-              {index + 1}
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-navy">{step.title}</p>
-              <p className="mt-0.5 text-sm leading-relaxed text-ink-muted">{step.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </Card>
-  );
+  useEffect(() => {
+    if (!pushSupported()) setAlerts('unsupported');
+    else if (Notification.permission === 'granted') setAlerts('on');
+  }, []);
+
+  const ordered = data.pendingOrders.length > 0 || data.recentTransactions.length > 0;
+  const paid =
+    data.pendingOrders.some((order) => order.status === 'PENDING') ||
+    data.recentTransactions.some((tx) => tx.status === 'SETTLED');
+  const collected = data.stats.couponsUsed > 0;
+
+  const steps: GoalStep[] = [
+    { id: 'account', title: 'Create your account', done: true },
+    ...(alerts === 'unsupported'
+      ? []
+      : [
+          {
+            id: 'alerts',
+            title: 'Turn on order alerts',
+            hint: 'Get a buzz the moment the cafeteria accepts your order.',
+            done: alerts === 'on',
+            action: {
+              label: 'Turn on',
+              onClick: async () => {
+                const result = await enablePush().catch(() => 'denied' as const);
+                if (result === 'granted') {
+                  setAlerts('on');
+                  toast.success('Alerts are on.');
+                } else {
+                  toast.error('Alerts are blocked. Allow notifications for Kupon in your browser settings.');
+                }
+              },
+            },
+          } satisfies GoalStep,
+        ]),
+    {
+      id: 'order',
+      title: 'Order your first meal',
+      hint: 'Scan the counter QR or pick a cafeteria. You pay only after they accept.',
+      done: ordered,
+      action: { label: 'Order', href: '/student/pay' },
+    },
+    {
+      id: 'pay',
+      title: 'Pay and get your coupon',
+      hint: 'Once the cafeteria accepts, pay on your phone. The coupon appears straight away.',
+      done: paid,
+      action: { label: 'Open', href: '/student/pay' },
+    },
+    {
+      id: 'collect',
+      title: 'Show your code and eat',
+      hint: 'Show the coupon at the counter and collect your food.',
+      done: collected,
+      action: { label: 'Coupon', href: '/student/pay' },
+    },
+  ];
+
+  return <GoalChecklist title="Your first Kupon meal" steps={steps} />;
 }
 
 export default function StudentHomePage() {
@@ -191,10 +233,7 @@ export default function StudentHomePage() {
 
   const firstName = data.student.name.trim().split(/\s+/)[0] || 'there';
   // Nothing ordered yet: show how it works instead of a dashboard full of zeros.
-  const isNewStudent =
-    data.recentTransactions.length === 0 &&
-    data.pendingOrders.length === 0 &&
-    data.stats.couponsUsed === 0;
+  const isNewStudent = data.stats.couponsUsed === 0;
 
   const stats = [
     {
@@ -238,10 +277,11 @@ export default function StudentHomePage() {
 
       <HomeHero />
 
-      <PushPrompt />
+      {/* New students turn alerts on from their checklist instead. */}
+      {isNewStudent ? null : <PushPrompt />}
 
       {isNewStudent ? (
-        <HowItWorks />
+        <FirstMealChecklist data={data} />
       ) : (
         <>
       <Card className="animate-fade-up p-4 [animation-delay:60ms] motion-reduce:animate-none sm:p-5">

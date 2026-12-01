@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/db';
 import { fail, ok } from '@/lib/api';
 import { notFound } from '@/lib/errors';
+import { parsePayoutAccount } from '@/lib/payouts/payout-account';
 import { requireVendorAccess } from '../_lib/access';
 import {
   aggregateTopItems,
@@ -31,7 +32,7 @@ export async function GET() {
     } as const;
 
     const now = new Date();
-    const [todayPayments, recentPayments, snapshot, menuItems, ordersWaiting, couponsReady, openCases] = await Promise.all([
+    const [todayPayments, recentPayments, snapshot, menuItems, ordersWaiting, couponsReady, openCases, ordersEver] = await Promise.all([
       prisma.transaction.findMany({
         where: { ...baseWhere, createdAt: { gte: start, lte: end } },
         select: paymentSelect,
@@ -50,12 +51,16 @@ export async function GET() {
           code: true,
           pendingBalance: true,
           totalSettled: true,
+          description: true,
+          openTime: true,
+          closeTime: true,
+          settlementAccount: true,
           university: { select: { name: true, code: true } },
         },
       }),
       prisma.menuItem.findMany({
         where: { vendorId: vendor.id },
-        select: { name: true, emoji: true },
+        select: { name: true, emoji: true, available: true },
       }),
       // What needs someone's attention right now, for the owner's overview.
       prisma.order.count({ where: { vendorId: vendor.id, status: 'AWAITING_ACCEPTANCE' } }),
@@ -63,6 +68,7 @@ export async function GET() {
         where: { vendorId: vendor.id, status: 'PENDING', expiresAt: { gt: now } },
       }),
       prisma.creditRequest.count({ where: { vendorId: vendor.id, status: 'PENDING_FINANCE' } }),
+      prisma.order.count({ where: { vendorId: vendor.id } }),
     ]);
 
     if (!snapshot) {
@@ -87,6 +93,14 @@ export async function GET() {
       totalSettled: snapshot.totalSettled,
       recentSales: recentPayments.map(saleRow),
       attention: { ordersWaiting, couponsReady, openCases },
+      // Getting-started checklist for a new cafeteria.
+      setup: {
+        described: snapshot.description.trim() !== '' && snapshot.description !== 'Campus cafeteria',
+        dishes: menuItems.some((item) => item.available),
+        hours: Boolean(snapshot.openTime && snapshot.closeTime),
+        payout: parsePayoutAccount(snapshot.settlementAccount) !== null,
+        firstOrder: ordersEver > 0,
+      },
       counts: {
         settled: transactionCount,
         pending: todayPayments.filter((payment) => payment.status === 'PENDING').length,
