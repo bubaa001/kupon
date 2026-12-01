@@ -842,3 +842,201 @@
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .glass-bar { background: #f4f5f8; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ---------- Dark mode ----------
+   Applies to the signed-in app only (anything inside .app-shell, plus its
+   sheets and toasts). The theme script in app/layout.tsx sets html.dark from
+   the saved choice or the phone's setting before the first paint. */
+html.dark:has(.app-shell) { color-scheme: dark; background-color: #070d19; }
+html.dark:has(.app-shell) body { background-color: #070d19; color: #c3cbda; }
+html.dark:has(.app-shell) .bg-canvas { background-color: #070d19; }
+html.dark:has(.app-shell) .bg-white,
+html.dark:has(.app-shell) .bg-white\/95,
+html.dark:has(.app-shell) .bg-white\/80,
+html.dark:has(.app-shell) .bg-white\/70,
+html.dark:has(.app-shell) .bg-white\/60,
+html.dark:has(.app-shell) .bg-paper,
+html.dark:has(.app-shell) .bg-\[#FFFDF7\] { background-color: #0f192d; }
+html.dark:has(.app-shell) .bg-slate-50,
+html.dark:has(.app-shell) .bg-slate-50\/60,
+html.dark:has(.app-shell) .bg-slate-50\/70,
+html.dark:has(.app-shell) .bg-slate-100,
+html.dark:has(.app-shell) .bg-navy-50,
+html.dark:has(.app-shell) .bg-navy-50\/60,
+html.dark:has(.app-shell) .bg-navy-50\/70,
+html.dark:has(.app-shell) .bg-slate-100\/80 { background-color: #16223a; }
+html.dark:has(.app-shell) .bg-slate-200,
+html.dark:has(.app-shell) .bg-slate-200\/70 { background-color: #1c2a46; }
+html.dark:has(.app-shell) .hover\:bg-navy-50:hover,
+html.dark:has(.app-shell) .hover\:bg-slate-50:hover,
+html.dark:has(.app-shell) .hover\:bg-slate-100:hover,
+html.dark:has(.app-shell) .hover\:bg-white:hover,
+html.dark:has(.app-shell) .hover\:bg-primary-50:hover,
+html.dark:has(.app-shell) .hover\:bg-primary-50\/40:hover,
+html.dark:has(.app-shell) .hover\:bg-red-50:hover { background-color: #1c2a46; }
+html.dark:has(.app-shell) .bg-navy { background-color: #13244a; }
+html.dark:has(.app-shell) .text-slate-900,
+html.dark:has(.app-shell) .text-slate-800,
+html.dark:has(.app-shell) .text-navy,
+html.dark:has(.app-shell) .text-ink,
+html.dark:has(.app-shell) .hover\:text-navy,
+html.dark:has(.app-shell) .hover\:text-slate-800,
+html.dark:has(.app-shell) .hover\:text-slate-900 { color: #eef1f7; }
+html.dark:has(.app-shell) .text-slate-700,
+html.dark:has(.app-shell) .text-slate-600,
+html.dark:has(.app-shell) .text-navy\/80,
+html.dark:has(.app-shell) .text-navy\/70 { color: #c3cbda; }
+html.dark:has(.app-shell) .text-slate-500,
+html.dark:has(.app-shell) .text-ink-muted,
+html.dark:has(.app-shell) .text-navy\/60 { color: #8f9bb2; }
+html.dark:has(.app-shell) .text-slate-400,
+html.dark:has(.app-shell) .text-slate-300,
+html.dark:has(.app-shell) .text-navy\/30,
+html.dark:has(.app-shell) .text-navy\/40 { color: #66728a; }
+html.dark:has(.app-shell) .bg-gold.text-navy, html.dark:has(.app-shell) .bg-gold .text-navy, html.dark:has(.app-shell) .bg-gold-200.text-navy { color: #0a1730; }
+html.dark:has(.app-shell) .border-slate-100,
+html.dark:has(.app-shell) .border-slate-200,
+html.dark:has(.app-shell) .border-slate-300,
+html.dark:has(.app-shell) .border-slate-300\/80,
+html.dark:has(.app-shell) .border-navy\/10,
+html.dark:has(.app-shell) .border-navy\/15,
+html.dark:has(.app-shell) .border-navy\/\[0\.08\],
+html.dark:has(.app-shell) .border-navy\/\[0\.09\],
+html.dark:has(.app-shell) .border-navy\/\[0\.06\],
+html.dark:has(.app-shell) .border-navy\/25,
+html.dark:has(.app-shell) .border-white\/70,
+html.dark:has(.app-shell) .border-navy\/20 { border-color: rgb(255 255 255 / 0.09); }
+html.dark:has(.app-shell) .hover\:border-navy\/25:hover,
+html.dark:has(.app-shell) .hover\:border-navy\/20:hover,
+html.dark:has(.app-shell) .hover\:border-primary-200:hover,
+html.dark:has(.app-shell) .hover\:border-primary-300:hover { border-color: rgb(255 255 255 / 0.14); }
+html.dark:has(.app-shell) .divide-slate-100 > * + *,
+html.dark:has(.app-shell) .divide-slate-200 > * + *,
+html.dark:has(.app-shell) .divide-navy\/\[0\.06\] > * + *,
+html.dark:has(.app-shell) .divide-navy\/\[0\.08\] > * + * { border-color: rgb(255 255 255 / 0.09); }
+html.dark:has(.app-shell) .bg-emerald-50,
+html.dark:has(.app-shell) .bg-emerald-50\/40,
+html.dark:has(.app-shell) .bg-emerald-50\/60,
+html.dark:has(.app-shell) .bg-emerald-100 { background-color: rgb(16 185 129 / 0.12); }
+html.dark:has(.app-shell) .border-emerald-100,
+html.dark:has(.app-shell) .border-emerald-200,
+html.dark:has(.app-shell) .border-emerald-300 { border-color: rgb(16 185 129 / 0.3); }
+html.dark:has(.app-shell) .text-emerald-600,
+html.dark:has(.app-shell) .text-emerald-700,
+html.dark:has(.app-shell) .text-emerald-800,
+html.dark:has(.app-shell) .text-emerald-900,
+html.dark:has(.app-shell) .text-emerald-950 { color: #6ee7b7; }
+html.dark:has(.app-shell) .bg-primary-50,
+html.dark:has(.app-shell) .bg-primary-50\/40,
+html.dark:has(.app-shell) .bg-primary-50\/60,
+html.dark:has(.app-shell) .bg-primary-100 { background-color: rgb(16 185 129 / 0.12); }
+html.dark:has(.app-shell) .border-primary-100,
+html.dark:has(.app-shell) .border-primary-200,
+html.dark:has(.app-shell) .border-primary-300 { border-color: rgb(16 185 129 / 0.3); }
+html.dark:has(.app-shell) .text-primary-600,
+html.dark:has(.app-shell) .text-primary-700,
+html.dark:has(.app-shell) .text-primary-800,
+html.dark:has(.app-shell) .text-primary-900,
+html.dark:has(.app-shell) .text-primary-950 { color: #6ee7b7; }
+html.dark:has(.app-shell) .bg-amber-50,
+html.dark:has(.app-shell) .bg-amber-50\/40,
+html.dark:has(.app-shell) .bg-amber-50\/60,
+html.dark:has(.app-shell) .bg-amber-100 { background-color: rgb(245 158 11 / 0.12); }
+html.dark:has(.app-shell) .border-amber-100,
+html.dark:has(.app-shell) .border-amber-200,
+html.dark:has(.app-shell) .border-amber-300 { border-color: rgb(245 158 11 / 0.3); }
+html.dark:has(.app-shell) .text-amber-600,
+html.dark:has(.app-shell) .text-amber-700,
+html.dark:has(.app-shell) .text-amber-800,
+html.dark:has(.app-shell) .text-amber-900,
+html.dark:has(.app-shell) .text-amber-950 { color: #fcd34d; }
+html.dark:has(.app-shell) .bg-red-50,
+html.dark:has(.app-shell) .bg-red-50\/40,
+html.dark:has(.app-shell) .bg-red-50\/60,
+html.dark:has(.app-shell) .bg-red-100 { background-color: rgb(239 68 68 / 0.12); }
+html.dark:has(.app-shell) .border-red-100,
+html.dark:has(.app-shell) .border-red-200,
+html.dark:has(.app-shell) .border-red-300 { border-color: rgb(239 68 68 / 0.3); }
+html.dark:has(.app-shell) .text-red-600,
+html.dark:has(.app-shell) .text-red-700,
+html.dark:has(.app-shell) .text-red-800,
+html.dark:has(.app-shell) .text-red-900,
+html.dark:has(.app-shell) .text-red-950 { color: #fca5a5; }
+html.dark:has(.app-shell) .bg-gold-50,
+html.dark:has(.app-shell) .bg-gold-50\/40,
+html.dark:has(.app-shell) .bg-gold-50\/60,
+html.dark:has(.app-shell) .bg-gold-100 { background-color: rgb(227 195 111 / 0.12); }
+html.dark:has(.app-shell) .border-gold-100,
+html.dark:has(.app-shell) .border-gold-200,
+html.dark:has(.app-shell) .border-gold-300 { border-color: rgb(227 195 111 / 0.3); }
+html.dark:has(.app-shell) .text-gold-600,
+html.dark:has(.app-shell) .text-gold-700,
+html.dark:has(.app-shell) .text-gold-800,
+html.dark:has(.app-shell) .text-gold-900,
+html.dark:has(.app-shell) .text-gold-950 { color: #e3c36f; }
+html.dark:has(.app-shell) .bg-sky-50,
+html.dark:has(.app-shell) .bg-sky-50\/40,
+html.dark:has(.app-shell) .bg-sky-50\/60,
+html.dark:has(.app-shell) .bg-sky-100 { background-color: rgb(56 189 248 / 0.12); }
+html.dark:has(.app-shell) .border-sky-100,
+html.dark:has(.app-shell) .border-sky-200,
+html.dark:has(.app-shell) .border-sky-300 { border-color: rgb(56 189 248 / 0.3); }
+html.dark:has(.app-shell) .text-sky-600,
+html.dark:has(.app-shell) .text-sky-700,
+html.dark:has(.app-shell) .text-sky-800,
+html.dark:has(.app-shell) .text-sky-900,
+html.dark:has(.app-shell) .text-sky-950 { color: #7dd3fc; }
+html.dark:has(.app-shell) .bg-violet-50,
+html.dark:has(.app-shell) .bg-violet-50\/40,
+html.dark:has(.app-shell) .bg-violet-50\/60,
+html.dark:has(.app-shell) .bg-violet-100 { background-color: rgb(139 92 246 / 0.12); }
+html.dark:has(.app-shell) .border-violet-100,
+html.dark:has(.app-shell) .border-violet-200,
+html.dark:has(.app-shell) .border-violet-300 { border-color: rgb(139 92 246 / 0.3); }
+html.dark:has(.app-shell) .text-violet-600,
+html.dark:has(.app-shell) .text-violet-700,
+html.dark:has(.app-shell) .text-violet-800,
+html.dark:has(.app-shell) .text-violet-900,
+html.dark:has(.app-shell) .text-violet-950 { color: #c4b5fd; }
+
+html.dark:has(.app-shell) .shadow-card { box-shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 1px 2px rgb(0 0 0 / 0.4); }
+html.dark:has(.app-shell) .eyebrow { color: #e3c36f; }
+html.dark:has(.app-shell) .skeleton-shimmer { background-color: #16223a; }
+html.dark:has(.app-shell) .skeleton-shimmer::after { background-image: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.06), transparent); }
+html.dark:has(.app-shell) .ring-white\/80 { --tw-ring-color: #0f192d; }
+html.dark:has(.app-shell) input::placeholder, html.dark:has(.app-shell) textarea::placeholder { color: #66728a; }
+
+/* Glass in the dark: smoky instead of milky. */
+html.dark:has(.app-shell) .glass {
+  background: rgb(15 25 45 / 0.72);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    0 18px 40px -18px rgb(0 0 0 / 0.8);
+}
+html.dark:has(.app-shell) .glass-rim::before {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.04) 40%,
+    rgb(255 255 255 / 0.02) 60%, rgb(255 255 255 / 0.12));
+}
+html.dark:has(.app-shell) .glass-lens {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+html.dark:has(.app-shell) .glass-bar { background: rgb(7 13 25 / 0.78); box-shadow: 0 1px 0 rgb(255 255 255 / 0.06); }
+html.dark:has(.app-shell) .glass-sheet { background: rgb(15 25 45 / 0.9); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 -18px 40px -20px rgb(0 0 0 / 0.8); }
+html.dark:has(.app-shell) .glass-sheet-footer { background: rgb(15 25 45 / 0.85); }
+@media (min-width: 640px) {
+  html.dark:has(.app-shell) .glass-sheet { background: #0f192d; }
+  html.dark:has(.app-shell) .glass-sheet-footer { background: transparent; }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html.dark:has(.app-shell) .glass, html.dark:has(.app-shell) .glass-sheet, html.dark:has(.app-shell) .glass-sheet-footer { background: #0f192d; }
+  html.dark:has(.app-shell) .glass-bar { background: #070d19; }
+}
+html.dark:has(.app-shell) [data-sonner-toaster][data-theme] {
+  --normal-bg: rgb(15 25 45 / 0.88);
+  --normal-text: #eef1f7;
+  --normal-border: rgb(255 255 255 / 0.09);
+}
+html.dark:has(.app-shell) .bg-navy\/50 { background-color: rgb(0 0 0 / 0.6); }
+
+/* Toast glass tint (light); the dark rule above swaps it. */
+html [data-sonner-toaster][data-theme] { --normal-bg: rgb(255 255 255 / 0.78); }

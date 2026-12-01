@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import './globals.css';
 import { AppToaster } from '@/components/ui/toaster';
 import { ServiceWorkerRegister } from '@/components/layout/service-worker-register';
+import { THEME_INIT_SCRIPT } from '@/lib/theme-script';
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
 
@@ -70,13 +71,17 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: '#F4F5F8' },
-    { media: '(prefers-color-scheme: dark)', color: '#0A1730' },
+    { media: '(prefers-color-scheme: dark)', color: '#070D19' },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="sw" suppressHydrationWarning>
+      <head>
+        {/* Sets dark mode before the first paint, so there is no white flash. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         {children}
         <AppToaster />

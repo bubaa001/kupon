@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { refreshPushSubscription } from '@/lib/push-client';
 import { NotificationSettings } from '@/components/layout/notification-settings';
+import { ThemeSwitch } from '@/components/layout/theme-switch';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogOut, MoreHorizontal, type LucideIcon } from 'lucide-react';
@@ -153,7 +154,7 @@ export function AppShell({
   const doSignOut = () => void signOut(signOutTo);
 
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="app-shell min-h-dvh bg-canvas">
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-navy text-white lg:flex">
         <div className="flex h-16 items-center px-5">
@@ -389,6 +390,8 @@ export function AppShell({
               </div>
             </div>
           ) : null}
+
+          <ThemeSwitch />
 
           <NotificationSettings />
 
